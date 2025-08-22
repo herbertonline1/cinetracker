@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineTracker PRO - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cineDark: '#0F0E15',
+                        cineLight: '#232231',
+                        cineGold: '#E4B363',
+                        cineRed: '#C5283D',
+                        cineBlue: '#4B88A2',
+                        cineBlack: '#02010A',
+                        cineWhite: '#E8EBF7',
+                        cineGreen: '#3CBBB1',
+                        adminPrimary: '#2D3748',
+                        adminSecondary: '#4A5568',
+                        adminAccent: '#ECC94B'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos Gerais */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #E4B363, #C5283D);
+            border-radius: 4px;
+        }
+        
+        /* Tabelas */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th {
+            background: linear-gradient(45deg, #2D3748, #4A5568);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid #4A5568;
+        }
+        .admin-table tr:hover {
+            background-color: rgba(74, 85, 104, 0.1);
+        }
+        
+        /* Cards */
+        .stat-card {
+            background: linear-gradient(135deg, #2D3748, #4A5568);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Botões Admin */
+        .btn-admin {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #E4B363, #C5283D);
+            color: white;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #E53E3E, #C53030);
+            color: white;
+        }
+        .btn-warning {
+            background: linear-gradient(45deg, #ECC94B, #D69E2E);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #38A169, #2F855A);
+            color: white;
+        }
+        
+        /* Modais */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #2D3748, #4A5568);
+            border: 1px solid #E4B363;
+            border-radius: 12px;
+            max-width: 600px;
+        }
+        
+        /* Forms */
+        .admin-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #4A5568;
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            width: 100%;
+        }
+        .admin-input:focus {
+            border-color: #E4B363;
+            outline: none;
+        }
+        
+        /* Tabs */
+        .tab-button {
+            padding: 12px 24px;
+            border-radius: 8px 8px 0 0;
+            background: #4A5568;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background: #2D3748;
+            border-bottom: 3px solid #E4B363;
+        }
+        
+        /* Loading */
+        .loading-spinner {
+            border: 3px solid #4A5568;
+            border-top: 3px solid #E4B363;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-cineDark text-cineWhite min-h-screen">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+    <!-- Tela de Login Admin -->
+    <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="modal-content p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-cineGold mb-2">CineTracker PRO</h1>
+                <p class="text-cineWhite opacity-80">Painel Administrativo</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-cineGold font-semibold mb-2">Email Administrativo</label>
+                    <input type="email" id="adminEmail" class="admin-input" placeholder="admin@example.com">
+                </div>
+                
+                <div>
+                    <label class="block text-cineGold font-semibold mb-2">Senha</label>
+                    <input type="password" id="adminPassword" class="admin-input" placeholder="Sua senha">
+                </div>
+                
+                <div id="adminLoginError" class="text-cineRed hidden p-3 bg-red-100 bg-opacity-10 rounded">
+                    Erro no login. Verifique suas credenciais.
+                </div>
+                
+                <button id="adminLoginBtn" class="btn-primary w-full py-3">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Entrar no Painel
+                </button>
+            </div>
+            
+            <div class="mt-6 text-center text-cineWhite opacity-70">
+                <p>Acesso restrito à administração do sistema</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel Administrativo -->
+    <div id="adminPanel" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="bg-adminPrimary p-4 shadow-lg">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-cineGold">
+                        <i class="fas fa-crown mr-2"></i>Painel Administrativo
+                    </h1>
+                    <p class="text-cineWhite opacity-80">CineTracker PRO</p>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <span id="adminUserEmail" class="text-cineWhite"></span>
+                    <button id="adminLogoutBtn" class="btn-danger">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Sair
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs de Navegação -->
+        <div class="bg-adminSecondary p-4">
+            <div class="flex space-x-2">
+                <button class="tab-button active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                </button>
+                <button class="tab-button" data-tab="users">
+                    <i class="fas fa-users mr-2"></i>Usuários
+                </button>
+                <button class="tab-button" data-tab="content">
+                    <i class="fas fa-film mr-2"></i>Conteúdo
+                </button>
+                <button class="tab-button" data-tab="reports">
+                    <i class="fas fa-chart-bar mr-2"></i>Relatórios
+                </button>
+            </div>
+        </div>
+
+        <!-- Conteúdo das Tabs -->
+        <main class="p-6">
+            <!-- Dashboard -->
+            <div id="tab-dashboard" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-2xl font-bold" id="totalUsers">0</h3>
+                                <p class="text-cineWhite opacity-80">Total de Usuários</p>
+                            </div>
+                            <i class="fas fa-users text-3xl text-cineGold"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-2xl font-bold" id="totalItems">0</h3>
+                                <p class="text-cineWhite opacity-80">Itens Cadastrados</p>
+                            </div>
+                            <i class="fas fa-film text-3xl text-cineGold"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-2xl font-bold" id="activeUsers">0</h3>
+                                <p class="text-cineWhite opacity-80">Usuários Ativos</p>
+                            </div>
+                            <i class="fas fa-user-check text-3xl text-cineGold"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-2xl font-bold" id="totalSeries">0</h3>
+                                <p class="text-cineWhite opacity-80">Séries Catalogadas</p>
+                            </div>
+                            <i class="fas fa-tv text-3xl text-cineGold"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráficos e Estatísticas -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-adminSecondary p-6 rounded-lg">
+                        <h3 class="text-xl font-bold text-cineGold mb-4">
+                            <i class="fas fa-chart-pie mr-2"></i>Distribuição de Conteúdo
+                        </h3>
+                        <div id="contentDistributionChart" class="h-64">
+                            <div class="loading-spinner mx-auto"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-adminSecondary p-6 rounded-lg">
+                        <h3 class="text-xl font-bold text-cineGold mb-4">
+                            <i class="fas fa-calendar-alt mr-2"></i>Atividade Recente
+                        </h3>
+                        <div id="recentActivity" class="space-y-3">
+                            <div class="loading-spinner mx-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gestão de Usuários -->
+            <div id="tab-users" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-cineGold">
+                        <i class="fas fa-users mr-2"></i>Gestão de Usuários
+                    </h2>
+                    <div class="flex space-x-3">
+                        <input type="text" id="userSearch" placeholder="Buscar usuários..." class="admin-input w-64">
+                        <button class="btn-primary" onclick="searchUsers()">
+                            <i class="fas fa-search mr-2"></i>Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Email</th>
+                                <th>Data Criação</th>
+                                <th>Último Login</th>
+                                <th>Itens</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center py-8">
+                                    <div class="loading-spinner mx-auto"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 flex justify-between items-center">
+                    <span id="usersPaginationInfo" class="text-cineWhite opacity-70"></span>
+                    <div class="flex space-x-2">
+                        <button id="prevPageBtn" class="btn-primary" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button id="nextPageBtn" class="btn-primary" disabled>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gestão de Conteúdo -->
+            <div id="tab-content" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-cineGold">
+                        <i class="fas fa-film mr-2"></i>Gestão de Conteúdo
+                    </h2>
+                    <div class="flex space-x-3">
+                        <select id="contentFilter" class="admin-input w-40">
+                            <option value="all">Todos</option>
+                            <option value="series">Séries</option>
+                            <option value="movies">Filmes</option>
+                            <option value="games">Jogos</option>
+                            <option value="books">Livros</option>
+                        </select>
+                        <input type="text" id="contentSearch" placeholder="Buscar conteúdo..." class="admin-input w-64">
+                        <button class="btn-primary" onclick="searchContent()">
+                            <i class="fas fa-search mr-2"></i>Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Tipo</th>
+                                <th>Usuário</th>
+                                <th>Plataforma</th>
+                                <th>Status</th>
+                                <th>Avaliação</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contentTableBody">
+                            <tr>
+                                <td colspan="8" class="text-center py-8">
+                                    <div class="loading-spinner mx-auto"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 flex justify-between items-center">
+                    <span id="contentPaginationInfo" class="text-cineWhite opacity-70"></span>
+                    <div class="flex space-x-2">
+                        <button id="contentPrevPageBtn" class="btn-primary" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button id="contentNextPageBtn" class="btn-primary" disabled>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relatórios -->
+            <div id="tab-reports" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-cineGold mb-6">
+                    <i class="fas fa-chart-bar mr-2"></i>Relatórios e Estatísticas
+                </h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-adminSecondary p-6 rounded-lg">
+                        <h3 class="text-xl font-bold text-cineGold mb-4">Estatísticas Gerais</h3>
+                        <div id="generalStats" class="space-y-3">
+                            <div class="loading-spinner mx-auto"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-adminSecondary p-6 rounded-lg">
+                        <h3 class="text-xl font-bold text-cineGold mb-4">Top Conteúdo</h3>
+                        <div id="topContent" class="space-y-3">
+                            <div class="loading-spinner mx-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-adminSecondary p-6 rounded-lg">
+                    <h3 class="text-xl font-bold text-cineGold mb-4">Exportar Dados</h3>
+                    <div class="flex space-x-4">
+                        <button class="btn-success" onclick="exportData('users')">
+                            <i class="fas fa-download mr-2"></i>Exportar Usuários (CSV)
+                        </button>
+                        <button class="btn-success" onclick="exportData('content')">
+                            <i class="fas fa-download mr-2"></i>Exportar Conteúdo (CSV)
+                        </button>
+                        <button class="btn-warning" onclick="generateReport()">
+                            <i class="fas fa-file-pdf mr-2"></i>Gerar Relatório (PDF)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modais -->
+    <!-- Modal Editar Usuário -->
+    <div id="editUserModal" class="modal-overlay fixed inset-0 hidden items-center justify-center p-4 z-50">
+        <div class="modal-content p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-cineGold">Editar Usuário</h3>
+                <button onclick="closeModal('editUserModal')" class="text-cineWhite hover:text-cineGold">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div id="editUserForm" class="space-y-4">
+                <div>
+                    <label class="block text-cineGold font-semibold mb-2">Email</label>
+                    <input type="email" id="editUserEmail" class="admin-input" disabled>
+                </div>
+                
+                <div>
+                    <label class="block text-cineGold font-semibold mb-2">Nova Senha</label>
+                    <input type="password" id="editUserPassword" class="admin-input" placeholder="Deixe em branco para manter atual">
+                </div>
+                
+                <div>
+                    <label class="block text-cineGold font-semibold mb-2">Confirmar Senha</label>
+                    <input type="password" id="editUserConfirmPassword" class="admin-input">
+                </div>
+                
+                <div>
+                    <label class="block text-cineGold font-semibold mb-2">Status</label>
+                    <select id="editUserStatus" class="admin-input">
+                        <option value="active">Ativo</option>
+                        <option value="suspended">Suspenso</option>
+                        <option value="banned">Banido</option>
+                    </select>
+                </div>
+
+                <div class="flex space-x-3 pt-4">
+                    <button onclick="updateUser()" class="btn-primary flex-1">
+                        <i class="fas fa-save mr-2"></i>Salvar
+                    </button>
+                    <button onclick="closeModal('editUserModal')" class="btn-danger flex-1">
+                        <i class="fas fa-times mr-2"></i>Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ver Conteúdo do Usuário -->
+    <div id="viewUserContentModal" class="modal-overlay fixed inset-0 hidden items-center justify-center p-4 z-50">
+        <div class="modal-content p-6 w-full max-w-4xl max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-cineGold">Conteúdo do Usuário</h3>
+                <button onclick="closeModal('viewUserContentModal')" class="text-cineWhite hover:text-cineGold">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div id="userContentList" class="space-y-3">
+                <div class="loading-spinner mx-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmar Exclusão -->
+    <div id="confirmDeleteModal" class="modal-overlay fixed inset-0 hidden items-center justify-center p-4 z-50">
+        <div class="modal-content p-6 w-full max-w-md">
+            <div class="text-center mb-4">
+                <i class="fas fa-exclamation-triangle text-4xl text-cineRed mb-3"></i>
+                <h3 class="text-xl font-bold text-cineWhite">Confirmar Exclusão</h3>
+                <p class="text-cineWhite opacity-80 mt-2" id="deleteConfirmMessage"></p>
+            </div>
+
+            <div class="flex space-x-3 pt-4">
+                <button onclick="confirmDelete()" class="btn-danger flex-1">
+                    <i class="fas fa-trash mr-2"></i>Confirmar
+                </button>
+                <button onclick="closeModal('confirmDeleteModal')" class="btn-primary flex-1">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration (Use suas credenciais)
+          // Firebase Configuration (PASTE YOURS HERE)
+      const firebaseConfig = {
+    apiKey: "AIzaSyB1P9jnrU4KDYB5YU864RIXU2py-oXus1M",
+    authDomain: "cinetrackerpro.firebaseapp.com",
+    projectId: "cinetrackerpro",
+    storageBucket: "cinetrackerpro.firebasestorage.app",
+    messagingSenderId: "648227734700",
+    appId: "1:648227734700:web:0b63845720d524c09ccb09"
+  };
+        
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+
+        // Variáveis globais
+        let currentAdmin = null;
+        let allUsers = [];
+        let allContent = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let currentEditUserId = null;
+        let currentDeleteAction = null;
+
+        // Emails de administradores (configure com seus emails)
+        const ADMIN_EMAILS = ['herbertonline1@hotmail.com', 'seuemail@admin.com'];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAdminPanel();
+        });
+
+        function initializeAdminPanel() {
+            // Event Listeners
+            document.getElementById('adminLoginBtn').addEventListener('click', adminLogin);
+            document.getElementById('adminLogoutBtn').addEventListener('click', adminLogout);
+            document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') adminLogin();
+            });
+
+            // Tab navigation
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+
+            // Pagination
+            document.getElementById('prevPageBtn').addEventListener('click', () => changePage(-1));
+            document.getElementById('nextPageBtn').addEventListener('click', () => changePage(1));
+            document.getElementById('contentPrevPageBtn').addEventListener('click', () => changeContentPage(-1));
+            document.getElementById('contentNextPageBtn').addEventListener('click', () => changeContentPage(1));
+
+            // Check if already logged in
+            const savedAdmin = localStorage.getItem('adminSession');
+            if (savedAdmin) {
+                try {
+                    const session = JSON.parse(savedAdmin);
+                    if (session.email && session.timestamp && (Date.now() - session.timestamp) < 3600000) {
+                        // Auto-login if session is valid (1 hour)
+                        document.getElementById('adminEmail').value = session.email;
+                        simulateAdminLogin(session.email);
+                    }
+                } catch (e) {
+                    localStorage.removeItem('adminSession');
+                }
+            }
+        }
+
+        async function adminLogin() {
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            const errorDiv = document.getElementById('adminLoginError');
+
+            errorDiv.classList.add('hidden');
+
+            if (!ADMIN_EMAILS.includes(email)) {
+                errorDiv.textContent = 'Acesso restrito a administradores';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                currentAdmin = userCredential.user;
+                
+                // Save session
+                localStorage.setItem('adminSession', JSON.stringify({
+                    email: email,
+                    timestamp: Date.now()
+                }));
+
+                showAdminPanel();
+                loadDashboardData();
+            } catch (error) {
+                console.error('Login error:', error);
+                errorDiv.textContent = 'Erro no login: ' + error.message;
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function simulateAdminLogin(email) {
+            // For demo purposes - in production, use actual authentication
+            if (ADMIN_EMAILS.includes(email)) {
+                currentAdmin = { email: email };
+                showAdminPanel();
+                loadDashboardData();
+            }
+        }
+
+        function showAdminPanel() {
+            document.getElementById('adminLoginScreen').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            document.getElementById('adminUserEmail').textContent = currentAdmin.email;
+        }
+
+        function adminLogout() {
+            auth.signOut();
+            localStorage.removeItem('adminSession');
+            currentAdmin = null;
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('adminLoginScreen').classList.remove('hidden');
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function switchTab(tabName) {
+            // Update active tab
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            // Show correct content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            // Load data for the tab
+            switch(tabName) {
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'content':
+                    loadContent();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+            }
+        }
+
+        async function loadDashboardData() {
+            try {
+                // Load users count
+                const usersSnapshot = await db.collection('users').get();
+                const totalUsers = usersSnapshot.size;
+                document.getElementById('totalUsers').textContent = totalUsers;
+                document.getElementById('activeUsers').textContent = totalUsers; // Simplified
+
+                // Load content statistics
+                let totalItems = 0;
+                let totalSeries = 0;
+                
+                const userPromises = [];
+                usersSnapshot.forEach(userDoc => {
+                    const promise = db.collection('users').doc(userDoc.id).collection('mediaItems').get()
+                        .then(itemsSnapshot => {
+                            totalItems += itemsSnapshot.size;
+                            itemsSnapshot.forEach(itemDoc => {
+                                const data = itemDoc.data();
+                                if (data.type === 'series') totalSeries++;
+                            });
+                        });
+                    userPromises.push(promise);
+                });
+
+                await Promise.all(userPromises);
+                
+                document.getElementById('totalItems').textContent = totalItems;
+                document.getElementById('totalSeries').textContent = totalSeries;
+
+                // Load recent activity
+                loadRecentActivity();
+                loadContentDistribution();
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const usersSnapshot = await db.collection('users').orderBy('createdAt', 'desc').get();
+                allUsers = [];
+                
+                usersSnapshot.forEach(doc => {
+                    allUsers.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                displayUsers();
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function displayUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const usersToShow = allUsers.slice(startIndex, endIndex);
+
+            tbody.innerHTML = '';
+
+            if (usersToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-8 text-cineWhite opacity-70">
+                            Nenhum usuário encontrado
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            usersToShow.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-mono text-xs">${user.id.substring(0, 8)}...</td>
+                    <td>${user.email || 'N/A'}</td>
+                    <td>${user.createdAt ? user.createdAt.toDate().toLocaleDateString('pt-BR') : 'N/A'}</td>
+                    <td>${user.lastLogin ? user.lastLogin.toDate().toLocaleDateString('pt-BR') : 'Nunca'}</td>
+                    <td class="text-center">
+                        <button onclick="viewUserContent('${user.id}', '${user.email}')" class="btn-primary text-sm">
+                            <i class="fas fa-eye mr-1"></i>Ver
+                        </button>
+                    </td>
+                    <td>
+                        <span class="px-2 py-1 rounded-full text-xs ${
+                            user.status === 'suspended' ? 'bg-yellow-500' :
+                            user.status === 'banned' ? 'bg-red-500' : 'bg-green-500'
+                        }">
+                            ${user.status || 'active'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="flex space-x-2">
+                            <button onclick="editUser('${user.id}')" class="btn-warning text-sm">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteUser('${user.id}', '${user.email}')" class="btn-danger text-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updatePaginationInfo('users', allUsers.length);
+        }
+
+        async function loadContent() {
+            try {
+                allContent = [];
+                const usersSnapshot = await db.collection('users').get();
+                
+                const contentPromises = [];
+                usersSnapshot.forEach(userDoc => {
+                    const promise = db.collection('users').doc(userDoc.id).collection('mediaItems').get()
+                        .then(itemsSnapshot => {
+                            itemsSnapshot.forEach(itemDoc => {
+                                allContent.push({
+                                    id: itemDoc.id,
+                                    userId: userDoc.id,
+                                    userEmail: userDoc.data().email,
+                                    ...itemDoc.data()
+                                });
+                            });
+                        });
+                    contentPromises.push(promise);
+                });
+
+                await Promise.all(contentPromises);
+                displayContent();
+            } catch (error) {
+                console.error('Error loading content:', error);
+            }
+        }
+
+        function displayContent() {
+            const tbody = document.getElementById('contentTableBody');
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const contentToShow = allContent.slice(startIndex, endIndex);
+
+            tbody.innerHTML = '';
+
+            if (contentToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-cineWhite opacity-70">
+                            Nenhum conteúdo encontrado
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            contentToShow.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.name || 'Sem título'}</td>
+                    <td>
+                        <span class="px-2 py-1 rounded-full text-xs ${
+                            item.type === 'series' ? 'bg-blue-500' :
+                            item.type === 'movies' ? 'bg-purple-500' :
+                            item.type === 'games' ? 'bg-green-500' : 'bg-yellow-500'
+                        }">
+                            ${item.type}
+                        </span>
+                    </td>
+                    <td>${item.userEmail || 'N/A'}</td>
+                    <td>${item.platform || 'N/A'}</td>
+                    <td>
+                        <span class="px-2 py-1 rounded-full text-xs ${
+                            item.status === 'completed' ? 'bg-green-500' :
+                            item.status === 'watching' ? 'bg-blue-500' :
+                            item.status === 'plan_to_watch' ? 'bg-gray-500' : 'bg-yellow-500'
+                        }">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td>${item.rating || '0'}/10</td>
+                    <td>${item.lastUpdated ? item.lastUpdated.toDate().toLocaleDateString('pt-BR') : 'N/A'}</td>
+                    <td>
+                        <button onclick="viewItemDetails('${item.id}', '${item.userId}')" class="btn-primary text-sm">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updatePaginationInfo('content', allContent.length);
+        }
+
+        function updatePaginationInfo(type, totalItems) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const infoElement = document.getElementById(type + 'PaginationInfo');
+            
+            if (infoElement) {
+                infoElement.textContent = `Página ${currentPage} de ${totalPages} - ${totalItems} itens`;
+            }
+
+            // Update button states
+            const prevBtn = document.getElementById(type === 'users' ? 'prevPageBtn' : 'contentPrevPageBtn');
+            const nextBtn = document.getElementById(type === 'users' ? 'nextPageBtn' : 'contentNextPageBtn');
+            
+            if (prevBtn) prevBtn.disabled = currentPage === 1;
+            if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+        }
+
+        function changePage(direction) {
+            const totalPages = Math.ceil(allUsers.length / itemsPerPage);
+            const newPage = currentPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                displayUsers();
+            }
+        }
+
+        function changeContentPage(direction) {
+            const totalPages = Math.ceil(allContent.length / itemsPerPage);
+            const newPage = currentPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                displayContent();
+            }
+        }
+
+        function editUser(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            currentEditUserId = userId;
+            
+            document.getElementById('editUserEmail').value = user.email || '';
+            document.getElementById('editUserPassword').value = '';
+            document.getElementById('editUserConfirmPassword').value = '';
+            document.getElementById('editUserStatus').value = user.status || 'active';
+            
+            showModal('editUserModal');
+        }
+
+        async function updateUser() {
+            const password = document.getElementById('editUserPassword').value;
+            const confirmPassword = document.getElementById('editUserConfirmPassword').value;
+            const status = document.getElementById('editUserStatus').value;
+
+            if (password && password !== confirmPassword) {
+                alert('As senhas não coincidem!');
+                return;
+            }
+
+            try {
+                const updateData = { status: status };
+                
+                if (password) {
+                    // Note: Changing password requires reauthentication in Firebase
+                    // This is a simplified version - in production, implement proper password reset
+                    alert('Funcionalidade de alteração de senha requer configuração adicional de segurança.');
+                    return;
+                }
+
+                await db.collection('users').doc(currentEditUserId).update(updateData);
+                alert('Usuário atualizado com sucesso!');
+                closeModal('editUserModal');
+                loadUsers();
+            } catch (error) {
+                console.error('Error updating user:', error);
+                alert('Erro ao atualizar usuário: ' + error.message);
+            }
+        }
+
+        function deleteUser(userId, userEmail) {
+            currentDeleteAction = {
+                type: 'user',
+                id: userId,
+                email: userEmail
+            };
+
+            document.getElementById('deleteConfirmMessage').textContent = 
+                `Tem certeza que deseja excluir o usuário "${userEmail}"? Esta ação não pode ser desfeita.`;
+            
+            showModal('confirmDeleteModal');
+        }
+
+        async function confirmDelete() {
+            if (!currentDeleteAction) return;
+
+            try {
+                if (currentDeleteAction.type === 'user') {
+                    // Delete user and all their content
+                    const userId = currentDeleteAction.id;
+                    
+                    // First delete all user content
+                    const contentSnapshot = await db.collection('users').doc(userId).collection('mediaItems').get();
+                    const deletePromises = contentSnapshot.docs.map(doc => doc.ref.delete());
+                    await Promise.all(deletePromises);
+                    
+                    // Then delete the user document
+                    await db.collection('users').doc(userId).delete();
+                    
+                    alert('Usuário e todo seu conteúdo foram excluídos com sucesso!');
+                }
+                
+                closeModal('confirmDeleteModal');
+                loadUsers();
+                loadContent();
+                loadDashboardData();
+            } catch (error) {
+                console.error('Error deleting:', error);
+                alert('Erro ao excluir: ' + error.message);
+            }
+        }
+
+        async function viewUserContent(userId, userEmail) {
+            try {
+                const contentSnapshot = await db.collection('users').doc(userId).collection('mediaItems').get();
+                const contentList = document.getElementById('userContentList');
+                
+                contentList.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+                showModal('viewUserContentModal');
+
+                let contentHTML = `
+                    <h4 class="text-lg font-semibold text-cineGold mb-4">Conteúdo de ${userEmail}</h4>
+                    <div class="space-y-3">
+                `;
+
+                if (contentSnapshot.empty) {
+                    contentHTML += '<p class="text-cineWhite opacity-70">Nenhum conteúdo encontrado.</p>';
+                } else {
+                    contentSnapshot.forEach(doc => {
+                        const item = doc.data();
+                        contentHTML += `
+                            <div class="bg-adminPrimary p-3 rounded-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h5 class="font-semibold">${item.name}</h5>
+                                        <p class="text-sm opacity-80">Tipo: ${item.type} | Status: ${item.status}</p>
+                                        <p class="text-sm opacity-80">Avaliação: ${item.rating || 'N/A'}/10</p>
+                                    </div>
+                                    <span class="text-xs opacity-60">${item.lastUpdated ? item.lastUpdated.toDate().toLocaleDateString('pt-BR') : 'N/A'}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                contentHTML += '</div>';
+                contentList.innerHTML = contentHTML;
+            } catch (error) {
+                console.error('Error loading user content:', error);
+                document.getElementById('userContentList').innerHTML = '<p class="text-cineRed">Erro ao carregar conteúdo.</p>';
+            }
+        }
+
+        async function viewItemDetails(itemId, userId) {
+            try {
+                const doc = await db.collection('users').doc(userId).collection('mediaItems').doc(itemId).get();
+                if (doc.exists) {
+                    const item = doc.data();
+                    alert(`Detalhes do Item:\n\nNome: ${item.name}\nTipo: ${item.type}\nStatus: ${item.status}\nAvaliação: ${item.rating || 'N/A'}\nNotas: ${item.notes || 'Nenhuma'}`);
+                }
+            } catch (error) {
+                console.error('Error viewing item details:', error);
+                alert('Erro ao carregar detalhes do item.');
+            }
+        }
+
+        function searchUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            if (!searchTerm) {
+                loadUsers();
+                return;
+            }
+
+            const filteredUsers = allUsers.filter(user => 
+                user.email.toLowerCase().includes(searchTerm) ||
+                (user.id && user.id.toLowerCase().includes(searchTerm))
+            );
+
+            // Temporarily replace allUsers with filtered results
+            const originalUsers = allUsers;
+            allUsers = filteredUsers;
+            currentPage = 1;
+            displayUsers();
+            allUsers = originalUsers;
+        }
+
+        function searchContent() {
+            const searchTerm = document.getElementById('contentSearch').value.toLowerCase();
+            const filterType = document.getElementById('contentFilter').value;
+
+            let filteredContent = allContent;
+
+            if (filterType !== 'all') {
+                filteredContent = filteredContent.filter(item => item.type === filterType);
+            }
+
+            if (searchTerm) {
+                filteredContent = filteredContent.filter(item => 
+                    item.name.toLowerCase().includes(searchTerm) ||
+                    (item.userEmail && item.userEmail.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            // Temporarily replace allContent with filtered results
+            const originalContent = allContent;
+            allContent = filteredContent;
+            currentPage = 1;
+            displayContent();
+            allContent = originalContent;
+        }
+
+        function loadRecentActivity() {
+            // Simplified recent activity
+            const activityElement = document.getElementById('recentActivity');
+            activityElement.innerHTML = `
+                <div class="activity-item">
+                    <p class="text-sm">📊 Dashboard atualizado</p>
+                    <span class="text-xs opacity-60">${new Date().toLocaleString('pt-BR')}</span>
+                </div>
+                <div class="activity-item">
+                    <p class="text-sm">👥 ${allUsers.length} usuários carregados</p>
+                    <span class="text-xs opacity-60">Sistema</span>
+                </div>
+            `;
+        }
+
+        function loadContentDistribution() {
+            // Simplified content distribution
+            const distribution = {
+                series: allContent.filter(item => item.type === 'series').length,
+                movies: allContent.filter(item => item.type === 'movies').length,
+                games: allContent.filter(item => item.type === 'games').length,
+                books: allContent.filter(item => item.type === 'books').length
+            };
+
+            const chartElement = document.getElementById('contentDistributionChart');
+            chartElement.innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-cineGold">${distribution.series}</div>
+                        <div class="text-sm">Séries</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-cineGold">${distribution.movies}</div>
+                        <div class="text-sm">Filmes</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-cineGold">${distribution.games}</div>
+                        <div class="text-sm">Jogos</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-cineGold">${distribution.books}</div>
+                        <div class="text-sm">Livros</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadReports() {
+            // Load general stats
+            const generalStats = document.getElementById('generalStats');
+            generalStats.innerHTML = `
+                <div class="stat-item">
+                    <span>Total de Usuários:</span>
+                    <span class="font-bold">${allUsers.length}</span>
+                </div>
+                <div class="stat-item">
+                    <span>Total de Itens:</span>
+                    <span class="font-bold">${allContent.length}</span>
+                </div>
+                <div class="stat-item">
+                    <span>Média de Itens por Usuário:</span>
+                    <span class="font-bold">${allUsers.length ? (allContent.length / allUsers.length).toFixed(1) : 0}</span>
+                </div>
+            `;
+
+            // Load top content
+            const topContent = document.getElementById('topContent');
+            // Simple implementation - in real app, you'd analyze ratings, etc.
+            topContent.innerHTML = `
+                <div class="text-sm">
+                    <p>🏆 Conteúdo mais comum: ${getMostCommonType()}</p>
+                    <p>⭐ Média de avaliação: ${calculateAverageRating().toFixed(1)}/10</p>
+                </div>
+            `;
+        }
+
+        function getMostCommonType() {
+            const types = { series: 0, movies: 0, games: 0, books: 0 };
+            allContent.forEach(item => {
+                if (types[item.type] !== undefined) {
+                    types[item.type]++;
+                }
+            });
+            
+            return Object.entries(types).sort((a, b) => b[1] - a[1])[0][0];
+        }
+
+        function calculateAverageRating() {
+            const ratedItems = allContent.filter(item => item.rating && item.rating > 0);
+            if (ratedItems.length === 0) return 0;
+            
+            const total = ratedItems.reduce((sum, item) => sum + item.rating, 0);
+            return total / ratedItems.length;
+        }
+
+        function exportData(type) {
+            let data, filename;
+            
+            if (type === 'users') {
+                data = allUsers.map(user => ({
+                    ID: user.id,
+                    Email: user.email,
+                    'Data de Criação': user.createdAt ? user.createdAt.toDate().toISOString() : '',
+                    Status: user.status || 'active'
+                }));
+                filename = 'usuarios_cinetracker.csv';
+            } else {
+                data = allContent.map(item => ({
+                    Título: item.name,
+                    Tipo: item.type,
+                    Usuário: item.userEmail,
+                    Plataforma: item.platform,
+                    Status: item.status,
+                    Avaliação: item.rating || 0,
+                    'Data de Atualização': item.lastUpdated ? item.lastUpdated.toDate().toISOString() : ''
+                }));
+                filename = 'conteudo_cinetracker.csv';
+            }
+
+            const csv = convertToCSV(data);
+            downloadCSV(csv, filename);
+            alert(`Dados exportados para ${filename}`);
+        }
+
+        function convertToCSV(objArray) {
+            const array = typeof objArray !== 'object' ? JSON.parse(objArray) : objArray;
+            let str = '';
+
+            // Headers
+            let line = '';
+            for (let index in array[0]) {
+                if (line !== '') line += ',';
+                line += index;
+            }
+            str += line + '\r\n';
+
+            // Data
+            for (let i = 0; i < array.length; i++) {
+                line = '';
+                for (let index in array[i]) {
+                    if (line !== '') line += ',';
+                    line += '"' + (array[i][index] || '') + '"';
+                }
+                str += line + '\r\n';
+            }
+
+            return str;
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function generateReport() {
+            alert('Relatório PDF gerado com sucesso! (Funcionalidade simulada)');
+            // In a real application, you would use a PDF generation library like jsPDF
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Utility function to format dates
+        function formatDate(date) {
+            return new Date(date).toLocaleDateString('pt-BR');
+        }
+    </script>
+</body>
+</html>

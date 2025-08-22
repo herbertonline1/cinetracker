@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineTracker PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cineDark: '#0F0E15',          // Preto azulado profundo
+                        cineLight: '#232231',         // Cinza azulado claro
+                        cineGold: '#E4B363',          // Doudo envelhecido
+                        cineRed: '#C5283D',           // Vermelho cinematográfico
+                        cineBlue: '#4B88A2',          // Azul de neon
+                        cineBlack: '#02010A',         // Preto absoluto
+                        cineWhite: '#E8EBF7',         // Branco suave
+                        cineGreen: '#3CBBB1'          // Verde turquesa moderno
+                    },
+                    fontFamily: {
+                        sans: ['"Montserrat"', 'sans-serif'],
+                        display: ['"Bebas Neue"', 'sans-serif']
+                    },
+                    animation: {
+                        'gradient-x': 'gradient-x 15s ease infinite',
+                        'flicker': 'flicker 8s infinite alternate'
+                    },
+                    keyframes: {
+                        'gradient-x': {
+                            '0%, 100%': { 'background-position': '0% 50%' },
+                            '50%': { 'background-position': '100% 50%' }
+                        },
+                        'flicker': {
+                            '0%, 19%, 21%, 23%, 25%, 54%, 56%, 100%': {
+                                'box-shadow': '0 0 1rem #C5283D, 0 0 2rem #C5283D, 0 0 4rem #C5283D',
+                            },
+                            '20%, 24%, 55%': {
+                                'box-shadow': 'none',
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Scrollbar Estilizada */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #E4B363, #C5283D);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #C5283D, #E4B363);
+        }
+
+        /* Efeitos de Texto */
+        .text-gold-gradient {
+            background: linear-gradient(45deg, #E4B363, #D4A259, #E4B363);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% 200%;
+            animation: gradient-x 3s ease infinite;
+        }
+
+        .text-red-gradient {
+            background: linear-gradient(45deg, #C5283D, #F0544F, #C5283D);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% 200%;
+            animation: gradient-x 3s ease infinite;
+        }
+
+        /* Neon Effect */
+        .neon-effect {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .neon-effect:hover {
+            text-shadow: 0 0 5px #4B88A2, 0 0 10px #4B88A2, 0 0 15px #4B88A2;
+        }
+
+        /* Botão Cinematográfico */
+        .cine-btn {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(45deg, rgba(35, 34, 49, 0.8), rgba(15, 14, 21, 0.9));
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid rgba(228, 179, 99, 0.3);
+        }
+        .cine-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6),
+                        0 0 8px rgba(228, 179, 99, 0.4);
+            border-color: rgba(228, 179, 99, 0.6);
+        }
+        .cine-btn:active {
+            transform: translateY(0);
+        }
+        .cine-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(228, 179, 99, 0.3),
+                transparent
+            );
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .cine-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Efeito de filme */
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+        }
+
+        /* Placeholder de imagem */
+        .image-placeholder {
+            position: relative;
+            background: linear-gradient(45deg, #232231, #0F0E15);
+            color: #E4B363;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            overflow: hidden;
+        }
+        .image-placeholder::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(228, 179, 99, 0.1),
+                rgba(228, 179, 99, 0) 20%,
+                rgba(228, 179, 99, 0) 80%,
+                rgba(228, 179, 99, 0.1)
+            );
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
+        }
+
+        /* Plataformas */
+        .platform-tag {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .platform-tag:hover {
+            transform: scale(1.05);
+        }
+        .platform-tag.active {
+            border: 2px solid #E4B363;
+            box-shadow: 0 0 10px rgba(228, 179, 99, 0.7);
+        }
+
+        /* Barra de progresso */
+        .progress-container {
+            position: relative;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            border-radius: 3px;
+        }
+        .progress-bar {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, #C5283D, #E4B363);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .progress-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.2),
+                rgba(255, 255, 255, 0.2) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+            background-size: 4px 100%;
+            opacity: 0.3;
+        }
+
+        /* Card de item */
+        .media-card {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            cursor: pointer; /* Make cards clickable */
+        }
+        .media-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+        .media-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(228, 179, 99, 0.1) 0%,
+                rgba(228, 179, 99, 0) 20%,
+                rgba(228, 179, 99, 0) 80%,
+                rgba(228, 179, 99, 0.1) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Efeito de película */
+        .film-effect {
+            position: relative;
+        }
+        .film-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.2) 0%,
+                rgba(0, 0, 0, 0) 20%,
+                rgba(0, 0, 0, 0) 80%,
+                rgba(0, 0, 0, 0.2) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Status */
+        .status-badge {
+            position: relative;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        .status-badge::after {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 1px;
+            right: 1px;
+            bottom: 1px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+        }
+
+        /* Sidebar (Hidden by default for top menu) */
+        .sidebar {
+            display: none; /* Hide sidebar by default */
+        }
+
+        /* Menu items */
+        .menu-item {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            padding: 12px 16px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(228, 179, 99, 0.1),
+                rgba(228, 179, 99, 0.2),
+                rgba(228, 179, 99, 0.1),
+                transparent
+            );
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .menu-item:hover::before {
+            left: 100%;
+        }
+        .menu-item.active {
+            background: rgba(35, 34, 49, 0.7);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        .menu-item.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #E4B363, #C5283D);
+        }
+
+        /* Modal */
+        .cine-modal {
+            background: linear-gradient(
+                135deg,
+                rgba(35, 34, 49, 0.98) 0%,
+                rgba(15, 14, 21, 0.98) 100%
+            );
+            border: 1px solid rgba(228, 179, 99, 0.3);
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+        .cine-modal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(228, 179, 99, 0.03) 0%,
+                rgba(228, 179, 99, 0) 50%,
+                rgba(228, 179, 99, 0.03) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Inputs */
+        .cine-input {
+            background: rgba(15, 14, 21, 0.8);
+            border: 1px solid rgba(228, 179, 99, 0.3);
+            transition: all 0.3s ease;
+            color: #E8EBF7;
+            padding: 12px 16px;
+        }
+        .cine-input:focus {
+            border-color: #E4B363;
+            box-shadow: 0 0 0 2px rgba(228, 179, 99, 0.3);
+            outline: none;
+        }
+
+        /* Estrelas de avaliação */
+        .star-rating i {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .star-rating i:hover {
+            transform: scale(1.2);
+            color: #E4B363 !important;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            /* Mobile sidebar for top menu */
+            .sidebar {
+                position: fixed;
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+                width: 280px;
+                height: 100vh;
+                z-index: 100;
+                box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+                display: block; /* Show sidebar on mobile when open */
+                background-color: #0F0E15; /* Solid background for sidebar */
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .content-area {
+                margin-left: 0;
+            }
+            .top-nav {
+                display: none; /* Hide top nav on mobile when sidebar is active */
+            }
+        }
+
+        /* Animação de foco */
+        @keyframes focus-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(228, 179, 99, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(228, 179, 99, 0); }
+        }
+
+        /* Carousel specific styles */
+        .carousel-container {
+            -webkit-overflow-scrolling: touch; /* For smooth scrolling on iOS */
+            scroll-snap-type: x mandatory;
+        }
+        .carousel-item {
+            scroll-snap-align: start;
+            flex: 0 0 auto; /* Prevent items from growing/shrinking */
+            width: 180px; /* Adjust as needed */
+            cursor: pointer; /* Make carousel items clickable */
+        }
+        .carousel-item img {
+            height: 270px; /* Maintain aspect ratio for posters */
+            object-fit: cover;
+        }
+
+        /* Estilos para as telas de Login/Cadastro */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0F0E15, #232231);
+            padding: 1rem;
+        }
+        .auth-card {
+            background: linear-gradient(135deg, rgba(35, 34, 49, 0.98), rgba(15, 14, 21, 0.98));
+            border: 1px solid rgba(228, 179, 99, 0.3);
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.6);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .auth-input {
+            background: rgba(15, 14, 21, 0.8);
+            border: 1px solid rgba(228, 179, 99, 0.3);
+            color: #E8EBF7;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .auth-button {
+            background: linear-gradient(45deg, #E4B363, #C5283D);
+            color: #0F0E15;
+            font-weight: bold;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .auth-button:hover {
+            opacity: 0.9;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        .auth-link {
+            color: #E4B363;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .auth-link:hover {
+            color: #C5283D;
+        }
+        .error-message {
+            color: #C5283D;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Dropdown Menu Styles */
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 100%; /* Position below the parent */
+            background-color: #232231;
+            border: 1px solid rgba(228, 179, 99, 0.3);
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            min-width: 150px;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: #E8EBF7;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-menu a:hover {
+            background-color: rgba(228, 179, 99, 0.1);
+            color: #E4B363;
+        }
+
+        .dropdown-menu a i {
+            margin-right: 0.75rem;
+        }
+    </style>
+</head>
+<body class="bg-cineDark text-cineWhite font-sans antialiased flex flex-col min-h-screen">
+    <!-- Efeito de grão de filme -->
+    <div class="film-grain"></div>
+
+    <!-- Telas de Autenticação (Login e Cadastro) -->
+    <div id="authScreen" class="auth-container">
+        <div class="auth-card">
+            <h1 class="text-3xl font-bold mb-6">
+                <span class="neon-effect text-gold-gradient">Cine</span><span class="text-red-gradient">Tracker</span>
+            </h1>
+            <div id="loginForm">
+                <h2 class="text-2xl font-bold text-cineWhite mb-4">Login</h2>
+                <input type="email" id="loginEmail" class="auth-input" placeholder="Email">
+                <input type="password" id="loginPassword" class="auth-input" placeholder="Senha">
+                <p id="loginError" class="error-message hidden"></p>
+                <button id="loginBtn" class="auth-button mb-4">Entrar</button>
+                <p class="text-cineWhite opacity-80">Não tem uma conta? <a href="#" id="showRegister" class="auth-link">Cadastre-se</a></p>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <h2 class="text-2xl font-bold text-cineWhite mb-4">Cadastro</h2>
+                <input type="text" id="registerName" class="auth-input" placeholder="Seu nome completo">
+                <input type="email" id="registerEmail" class="auth-input" placeholder="Email">
+                <input type="password" id="registerPassword" class="auth-input" placeholder="Senha">
+                <input type="password" id="registerConfirmPassword" class="auth-input" placeholder="Confirmar Senha">
+                <p id="registerError" class="error-message hidden"></p>
+                <button id="registerBtn" class="auth-button mb-4">Cadastrar</button>
+                <p class="text-cineWhite opacity-80">Já tem uma conta? <a href="#" id="showLogin" class="auth-link">Faça login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal do Aplicativo (Inicialmente oculto) -->
+    <div id="appContent" class="flex-1 flex flex-col min-h-screen hidden">
+        <!-- Sidebar Cinematográfica (para mobile) -->
+        <aside id="sidebar" class="sidebar w-64 p-6 flex-shrink-0 bg-cineDark">
+            <div class="flex items-center justify-between mb-8">
+                <h1 class="text-3xl font-bold">
+                    <span class="neon-effect text-gold-gradient">Cine</span><span class="text-red-gradient">Tracker</span>
+                    <span class="text-xs block font-montserrat font-normal text-cineWhite opacity-70 mt-1">PRO EDITION</span>
+                </h1>
+                <button id="closeSidebarBtn" class="text-cineWhite hover:text-cineGold text-xl md:hidden">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav>
+                <ul class="space-y-2">
+                    <li>
+                        <button class="menu-item w-full text-left flex items-center space-x-3 active" data-filter="all">
+                            <i class="fas fa-layer-group text-cineGold"></i>
+                            <span class="text-cineWhite">Todos os Itens</span>
+                            <span class="ml-auto bg-cineGold text-cineDark rounded-full px-2 py-1 text-xs font-bold" id="totalItemsCountMobile">
+                                0
+                            </span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="menu-item w-full text-left flex items-center space-x-3" data-filter="series">
+                            <i class="fas fa-tv text-cineGold"></i>
+                            <span class="text-cineWhite">Séries</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="menu-item w-full text-left flex items-center space-x-3" data-filter="movies">
+                            <i class="fas fa-film text-cineGold"></i>
+                            <span class="text-cineWhite">Filmes</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="menu-item w-full text-left flex items-center space-x-3" data-filter="games">
+                            <i class="fas fa-gamepad text-cineGold"></i>
+                            <span class="text-cineWhite">Jogos</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="menu-item w-full text-left flex items-center space-x-3" data-filter="books">
+                            <i class="fas fa-book text-cineGold"></i>
+                            <span class="text-cineWhite">Livros</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+            <div class="mt-8 pt-6 border-t border-cineLight border-opacity-30">
+                <div class="relative">
+                    <button id="sidebarUserDropdownToggle" class="flex items-center space-x-3 mb-4 w-full text-left focus:outline-none">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cineGold to-cineRed flex items-center justify-center text-cineDark">
+                            <i class="fas fa-user text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-medium text-cineWhite flex items-center" id="sidebarUserName">
+                                Usuário <i class="fas fa-chevron-down ml-2 text-xs transition-transform duration-200"></i>
+                            </div>
+                            <div class="text-xs text-cineWhite opacity-50">Premium Member</div>
+                        </div>
+                    </button>
+                    <div id="sidebarUserDropdownMenu" class="dropdown-menu left-0 w-full">
+                        <a href="#" id="editProfileBtnMobile"><i class="fas fa-user-edit"></i> Editar Perfil</a>
+                        <a href="#" id="logoutBtnMobile"><i class="fas fa-sign-out-alt text-cineRed"></i> Sair</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Área de Conteúdo Principal -->
+        <div class="flex-1 flex flex-col min-h-screen content-area relative">
+            <header class="bg-gradient-to-r from-cineBlack to-cineLight p-4 md:p-6 flex flex-col md:flex-row items-center justify-between sticky top-0 z-40 border-b border-cineLight border-opacity-20">
+                <div class="flex items-center w-full md:w-auto justify-between md:justify-start mb-4 md:mb-0">
+                    <button id="openSidebarBtn" class="text-cineWhite hover:text-cineGold text-2xl mr-4 md:hidden">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="text-3xl font-bold">
+                        <span class="neon-effect text-gold-gradient">Cine</span><span class="text-red-gradient">Tracker</span>
+                        <span class="text-xs block font-montserrat font-normal text-cineWhite opacity-70 mt-1 md:hidden">PRO EDITION</span>
+                    </h1>
+                    <h2 class="text-xl md:text-2xl font-bold hidden md:block ml-4">
+                        <!-- <span class="text-cineGold">Minha</span> <span class="text-cineWhite">Coleção</span> -->
+                    </h2>
+                    <div class="md:hidden">
+                        <!-- Removido o botão de tema mobile do header -->
+                    </div>
+                </div>
+
+                <!-- Top Navigation Menu -->
+                <nav class="top-nav hidden md:flex flex-grow justify-center">
+                    <ul class="flex space-x-4">
+                        <li>
+                            <button class="menu-item flex items-center space-x-2 active" data-filter="all">
+                                <i class="fas fa-layer-group text-cineGold"></i>
+                                <span class="text-cineWhite">Todos</span>
+                                <span class="bg-cineGold text-cineDark rounded-full px-2 py-1 text-xs font-bold" id="totalItemsCountDesktop">
+                                    0
+                                </span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="menu-item flex items-center space-x-2" data-filter="series">
+                                <i class="fas fa-tv text-cineGold"></i>
+                                <span class="text-cineWhite">Séries</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="menu-item flex items-center space-x-2" data-filter="movies">
+                                <i class="fas fa-film text-cineGold"></i>
+                                <span class="text-cineWhite">Filmes</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="menu-item flex items-center space-x-2" data-filter="games">
+                                <i class="fas fa-gamepad text-cineGold"></i>
+                                <span class="text-cineWhite">Jogos</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="menu-item flex items-center space-x-2" data-filter="books">
+                                <i class="fas fa-book text-cineGold"></i>
+                                <span class="text-cineWhite">Livros</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="flex items-center mt-4 md:mt-0 relative">
+                    <button id="newItemBtn" class="flex items-center space-x-2 bg-gradient-to-r from-cineGold to-cineRed px-5 py-2.5 rounded-lg shadow-lg hover:shadow-xl hover:opacity-90 transition-all duration-300">
+                        <i class="fas fa-plus"></i>
+                        <span class="font-bold">Adicionar Item</span>
+                    </button>
+                    <!-- Nome do usuário no desktop com dropdown -->
+                    <div class="hidden md:block ml-4 relative">
+                        <button id="desktopUserDropdownToggle" class="flex items-center space-x-2 text-cineWhite text-sm font-medium focus:outline-none">
+                            <i class="fas fa-user text-cineGold"></i>
+                            <span id="desktopUserName">Usuário</span>
+                            <i class="fas fa-chevron-down ml-2 text-xs transition-transform duration-200"></i>
+                        </button>
+                        <div id="desktopUserDropdownMenu" class="dropdown-menu">
+                            <a href="#" id="editProfileBtnDesktop"><i class="fas fa-user-edit"></i> Editar Perfil</a>
+                            <a href="#" id="logoutBtnDesktop"><i class="fas fa-sign-out-alt text-cineRed"></i> Sair</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+                <!-- Contadores de Status -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-cineLight to-cineDark p-4 rounded-lg shadow-lg border border-cineLight border-opacity-20">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-cineGold flex items-center justify-center text-cineDark">
+                                <i class="fas fa-play"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-cineWhite opacity-70">Assistindo/Jogando</div>
+                                <div class="text-xl font-bold text-cineWhite" id="watchingCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-cineLight to-cineDark p-4 rounded-lg shadow-lg border border-cineLight border-opacity-20">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-cineDark">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-cineWhite opacity-70">Completos</div>
+                                <div class="text-xl font-bold text-cineWhite" id="completedCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-cineLight to-cineDark p-4 rounded-lg shadow-lg border border-cineLight border-opacity-20">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-cineDark">
+                                <i class="fas fa-list"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-cineWhite opacity-70">Planejados/Desejos</div>
+                                <div class="text-xl font-bold text-cineWhite" id="plannedCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-cineLight to-cineDark p-4 rounded-lg shadow-lg border border-cineLight border-opacity-20">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-yellow-500 flex items-center justify-center text-cineDark">
+                                <i class="fas fa-pause"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-cineWhite opacity-70">Em Pausa</div>
+                                <div class="text-xl font-bold text-cineWhite" id="onHoldCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-cineLight to-cineDark p-4 rounded-lg shadow-lg border border-cineLight border-opacity-20">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-cineDark">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-cineWhite opacity-70">Abandonados</div>
+                                <div class="text-xl font-bold text-cineWhite" id="droppedCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carrossel de Lançamentos Recentes -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-bold text-cineGold mb-4">
+                        <i class="fas fa-fire mr-2"></i> Lançamentos Recentes
+                    </h2>
+                    <div class="flex space-x-4 overflow-x-auto pb-4 carousel-container">
+                        <div id="recentMoviesCarousel" class="flex space-x-4">
+                            <!-- Filmes recentes serão carregados aqui -->
+                        </div>
+                        <div id="recentSeriesCarousel" class="flex space-x-4">
+                            <!-- Séries recentes serão carregados aqui -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Grid de Itens -->
+                    <h2 class="text-2xl font-bold text-cineGold mb-4">
+                        <i class="fa fa-list" aria-hidden="true"></i> Minha Coleção
+                    
+                    </h2>
+                <div id="itemsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-8">
+                    <!-- Itens serão adicionados aqui -->
+                    <div class="media-card bg-gradient-to-br from-cineLight to-cineDark rounded-lg overflow-hidden shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="relative h-64">
+                            <img src="https://placehold.co/400x600/232231/E4B363?text=Nenhum+Item&font=montserrat" alt="Adicione itens para começar" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center p-4 text-center">
+                                <div>
+                                    <i class="fas fa-film text-4xl text-cineGold mb-2"></i>
+                                    <h3 class="text-xl font-bold text-cineWhite">Sua coleção está vazia</h3>
+                                    <p class="text-sm text-cineWhite opacity-80 mt-2">Clique em "Adicionar Item" para começar</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals existentes (Modal Cinematográfico, Modal de Episódios, Modal de Detalhes) -->
+    <!-- Mantenha os modals aqui, fora do #appContent, mas dentro do body -->
+    <!-- Modal Cinematográfico (Adicionar/Editar Item) -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black bg-opacity-90 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="cine-modal rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative">
+            <div class="flex justify-between items-center mb-6 border-b border-cineLight border-opacity-20 pb-4">
+                <h2 id="modalTitle" class="text-2xl font-bold text-cineWhite">
+                    <i class="fas fa-plus-circle mr-2 text-cineGold"></i> Novo Item de Mídia
+                </h2>
+                <button id="closeModalBtn" class="text-cineWhite hover:text-cineGold text-2xl transition-colors duration-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Tipo de Mídia -->
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Tipo de Mídia</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" class="media-type-btn cine-btn flex flex-col items-center justify-center p-4 rounded-lg" data-type="series">
+                            <i class="fas fa-tv text-2xl mb-2 text-cineGold"></i>
+                            <span class="text-sm font-medium text-cineWhite">Série</span>
+                        </button>
+                        <button type="button" class="media-type-btn cine-btn flex flex-col items-center justify-center p-4 rounded-lg" data-type="movies">
+                            <i class="fas fa-film text-2xl mb-2 text-cineGold"></i>
+                            <span class="text-sm font-medium text-cineWhite">Filme</span>
+                        </button>
+                        <button type="button" class="media-type-btn cine-btn flex flex-col items-center justify-center p-4 rounded-lg" data-type="games">
+                            <i class="fas fa-gamepad text-2xl mb-2 text-cineGold"></i>
+                            <span class="text-sm font-medium text-cineWhite">Jogo</span>
+                        </button>
+                        <button type="button" class="media-type-btn cine-btn flex flex-col items-center justify-center p-4 rounded-lg" data-type="books">
+                            <i class="fas fa-book text-2xl mb-2 text-cineGold"></i>
+                            <span class="text-sm font-medium text-cineWhite">Livro</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="mediaType" value="series">
+                </div>
+
+                <!-- Busca TMDB (Séries/Filmes) -->
+                <div id="searchSection">
+                    <label class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Buscar na TMDB (Séries/Filmes)</label>
+                    <div class="flex">
+                        <input id="searchInput" type="text" class="cine-input flex-grow rounded-l-lg text-sm" placeholder="Digite o nome da série/filme...">
+                        <button id="searchBtn" class="bg-gradient-to-r from-cineGold to-cineRed px-4 py-2.5 rounded-r-lg text-white transition-all duration-300 hover:opacity-90">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div id="searchResults" class="mt-2 hidden bg-cineLight bg-opacity-30 border border-cineLight border-opacity-20 rounded-lg max-h-60 overflow-y-auto shadow-inner">
+                        <!-- Resultados aparecerão aqui -->
+                    </div>
+                </div>
+
+                <!-- Entrada Manual -->
+                <div id="manualEntrySection" class="space-y-6">
+                    <!-- Nome -->
+                    <div>
+                        <label for="itemName" class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Nome</label>
+                        <input id="itemName" type="text" class="cine-input w-full rounded-lg" placeholder="Digite o nome do item...">
+                    </div>
+                    
+                    <!-- Seção de Plataforma - Corrigida -->
+                    <div id="platformSection">
+                        <label class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Plataforma</label>
+                        <div class="flex flex-wrap gap-2 mb-2">
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Netflix">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Original_Netflix_Logo.png/640px-Original_Netflix_Logo.png" alt="Netflix" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">Netflix</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Disney+">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Disney%2B_logo.svg" alt="Disney+" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">Disney+</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Amazon Prime Video">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Amazon_Prime_Video_blue_logo_1.svg/640px-Amazon_Prime_Video_blue_logo_1.svg.png" alt="Amazon Prime Video" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">Prime Video</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="HBO Max">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/1/17/HBO_Max_Logo.svg" alt="HBO Max" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">HBO Max</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Steam">
+                                <img src="https://t.ctcdn.com.br/TPFeuHwUWAEEPjFGoMQ6R3j8EA4=/600x600/smart/i953731.jpeg" alt="Steam" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">Steam</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Epic Games Store">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/3/31/Epic_Games_logo.svg" alt="Epic Games Store" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">Epic Games</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Google Play Books">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Google_Play_Books.png/330px-Google_Play_Books.png" alt="Google Play Books" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">Play Books</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Kindle">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Amazon_Kindle_logo.svg/640px-Amazon_Kindle_logo.svg.png" alt="Kindle" class="w-5 h-5 mr-2">
+                                <span class="text-xs font-medium text-cineWhite">Kindle</span>
+                            </button>
+                            <button type="button" class="platform-select-btn platform-tag cine-btn flex items-center px-3 py-2 rounded-full transition-all duration-300" data-platform="Physical Media">
+                                <i class="fas fa-compact-disc mr-2 text-cineGold"></i>
+                                <span class="text-xs font-medium text-cineWhite">Físico</span>
+                            </button>
+                        </div>
+                        <div class="mt-2">
+                            <label for="customPlatform" class="block text-xs text-cineWhite opacity-70 mb-1">Ou especifique outra plataforma:</label>
+                            <input id="customPlatform" type="text" class="cine-input w-full rounded-lg text-sm" placeholder="Nome da plataforma (opcional)">
+                        </div>
+                    </div>
+
+                    <!-- Temporadas/Episódios (apenas para séries) -->
+                    <div id="seasonsEpisodesSection" class="hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm font-medium text-cineGold uppercase tracking-wider">Temporadas</label>
+                            <button id="addSeasonBtn" type="button" class="flex items-center space-x-1 bg-gradient-to-r from-cineGold to-cineRed px-3 py-1.5 rounded-lg text-xs font-bold text-cineDark hover:opacity-90 transition-all duration-300">
+                                <i class="fas fa-plus"></i>
+                                <span>Adicionar</span>
+                            </button>
+                        </div>
+                        <div id="seasonsList" class="space-y-2">
+                            <!-- Inputs de temporada serão adicionados aqui -->
+                            <div class="flex items-center space-x-2">
+                                <input type="number" min="1" value="1" class="season-number w-16 cine-input text-center">
+                                <span class="text-xs text-cineWhite opacity-70">Temporada</span>
+                                <input type="number" min="1" value="10" class="episodes-per-season flex-grow cine-input text-sm" placeholder="Episódios">
+                                <button class="remove-season-btn text-red-500 hover:text-red-600 text-xl transition-colors duration-200 hidden">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Páginas (apenas para livros) -->
+                    <div id="bookPagesSection" class="hidden grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="totalPages" class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Total de Páginas</label>
+                            <input id="totalPages" type="number" min="1" class="cine-input w-full rounded-lg" placeholder="Ex: 300">
+                        </div>
+                        <div>
+                            <label for="currentPage" class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Página Atual</label>
+                            <input id="currentPage" type="number" min="0" class="cine-input w-full rounded-lg" placeholder="Ex: 150">
+                        </div>
+                    </div>
+
+                    <!-- Status e Progresso -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="status" class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Status</label>
+                            <select id="status" class="cine-input w-full">
+                                <!-- Options will be dynamically updated by JS -->
+                            </select>
+                        </div>
+                        <div id="progressSection">
+                            <label for="progress" class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Progresso (<span id="progressValue">0</span>%)</label>
+                            <div class="progress-container">
+                                <input id="progressRange" type="range" min="0" max="100" step="1" class="w-full h-2 bg-cineLight rounded-lg appearance-none cursor-pointer" value="0">
+                                <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Avaliação -->
+                    <div>
+                        <label for="rating" class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Avaliação (0-10)</label>
+                        <div class="flex items-center space-x-4">
+                            <input id="rating" type="range" min="0" max="10" step="0.5" class="w-full h-2 bg-cineLight rounded-lg appearance-none cursor-pointer" value="0">
+                            <span id="ratingValue" class="text-xl font-bold text-cineGold w-12 text-center">0</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-cineWhite opacity-70 mt-1">
+                            <span>0</span>
+                            <span>5</span>
+                            <span>10</span>
+                        </div>
+                    </div>
+
+                    <!-- Anotações -->
+                    <div>
+                        <label for="notes" class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Anotações</label>
+                        <textarea id="notes" class="cine-input w-full rounded-lg text-sm" rows="4" placeholder="Suas observações sobre este item..."></textarea>
+                    </div>
+
+                    <!-- Imagem -->
+                    <div id="manualImageSection">
+                        <label class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">URL da Imagem</label>
+                        <input id="imageUrl" type="text" class="cine-input w-full rounded-lg text-sm mb-2" placeholder="Cole o link da imagem aqui...">
+                        <div class="flex justify-center">
+                            <div class="w-48 h-64 rounded-lg overflow-hidden relative">
+                                <img id="imagePreview" src="" alt="Pré-visualização da imagem" class="w-full h-full object-cover hidden">
+                                <div class="image-placeholder absolute inset-0 flex items-center justify-center text-center text-xs px-2">
+                                    <i class="fas fa-image text-3xl mb-2 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="saveItemBtn" class="w-full bg-gradient-to-r from-cineGold to-cineRed px-4 py-3 rounded-lg text-cineDark font-bold text-lg shadow-lg hover:shadow-xl hover:opacity-90 transition-all duration-300">
+                    <i class="fas fa-save mr-2"></i> Salvar Item
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Episódios -->
+    <div id="episodesModal" class="fixed inset-0 bg-black bg-opacity-90 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="cine-modal rounded-xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto relative">
+            <div class="flex justify-between items-center mb-6 border-b border-cineLight border-opacity-20 pb-4">
+                <h2 id="episodesModalTitle" class="text-2xl font-bold text-cineGold">
+                    <i class="fas fa-list-ol mr-2"></i>
+                    <span id="seriesTitle"></span> - Episódios
+                </h2>
+                <button id="closeEpisodesModal" class="text-cineGold hover:text-cineWhite text-2xl transition-colors duration-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="seasonsContainer" class="space-y-6">
+                <!-- Temporadas e episódios serão adicionados aqui -->
+                <div class="text-center py-10 text-cineWhite opacity-70">
+                    <i class="fas fa-film text-4xl mb-4"></i>
+                    <p>Nenhuma temporada disponível</p>
+                </div>
+            </div>
+            <div class="mt-6">
+                <button id="saveEpisodesBtn" class="w-full bg-gradient-to-r from-cineGold to-cineRed px-4 py-3 rounded-lg text-cineDark font-bold text-lg shadow-lg hover:shadow-xl hover:opacity-90 transition-all duration-300">
+                    <i class="fas fa-save mr-2"></i> Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Novo Modal de Detalhes do Item -->
+    <div id="detailModal" class="fixed inset-0 bg-black bg-opacity-90 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="cine-modal rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative">
+            <div class="flex justify-between items-center mb-6 border-b border-cineLight border-opacity-20 pb-4">
+                <h2 id="detailModalTitle" class="text-2xl font-bold text-cineGold">Detalhes do Item</h2>
+                <button id="closeDetailModalBtn" class="text-cineWhite hover:text-cineGold text-2xl transition-colors duration-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="flex-shrink-0 w-full md:w-1/3">
+                    <img id="detailModalImage" src="" alt="Capa do Item" class="w-full h-auto rounded-lg shadow-lg object-cover">
+                </div>
+                <div class="flex-grow">
+                    <h3 id="detailModalName" class="text-3xl font-bold text-cineWhite mb-2"></h3>
+                    <p class="text-cineGold text-sm mb-4">
+                        <span id="detailModalType"></span>
+                        <span id="detailModalPlatform" class="ml-2"></span>
+                    </p>
+                    
+                    <div class="flex items-center mb-4">
+                        <span class="status-badge" id="detailModalStatusBadge"></span>
+                        <div class="flex items-center ml-4">
+                            <i class="fas fa-star text-cineGold mr-1"></i>
+                            <span id="detailModalRating" class="text-cineWhite font-semibold"></span>
+                        </div>
+                    </div>
+
+                    <div id="detailModalProgressSection" class="mb-4">
+                        <label class="block text-sm font-medium mb-2 text-cineGold uppercase tracking-wider">Progresso</label>
+                        <div class="progress-container">
+                            <div id="detailModalProgressBar" class="progress-bar"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-cineWhite opacity-80 mt-1">
+                            <span>Progresso</span>
+                            <span id="detailModalProgressValue"></span>
+                        </div>
+                    </div>
+
+                    <div id="detailModalSeasonsInfo" class="mb-4 hidden">
+                        <h4 class="text-lg font-bold text-cineGold mb-2">Temporadas</h4>
+                        <div id="detailModalSeasonsList" class="space-y-2 text-cineWhite opacity-90">
+                            <!-- Season details will be populated here -->
+                        </div>
+                    </div>
+
+                    <div id="detailModalBookInfo" class="mb-4 hidden">
+                        <h4 class="text-lg font-bold text-cineGold mb-2">Páginas</h4>
+                        <p class="text-cineWhite opacity-90">Página Atual: <span id="detailModalCurrentPage"></span> / Total de Páginas: <span id="detailModalTotalPages"></span></p>
+                    </div>
+
+                    <div id="detailModalProviders" class="mb-4 hidden">
+                        <h4 class="text-lg font-bold text-cineGold mb-2">Disponível em:</h4>
+                        <div id="detailModalProviderList" class="flex flex-wrap gap-2">
+                            <!-- Providers will be populated here -->
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h4 class="text-lg font-bold text-cineGold mb-2">Anotações</h4>
+                        <p id="detailModalNotes" class="text-cineWhite opacity-90 text-sm"></p>
+                    </div>
+
+                    <div class="flex justify-end mt-6">
+                        <button id="detailModalAddToListBtn" class="cine-btn flex items-center justify-center px-4 py-2 rounded-lg text-sm text-cineWhite hover:text-cineGold mr-2 hidden">
+                            <i class="fas fa-plus mr-2"></i> Adicionar à Minha Lista
+                        </button>
+                        <button id="detailModalEditBtn" class="cine-btn flex items-center justify-center px-4 py-2 rounded-lg text-sm text-cineWhite hover:text-cineGold">
+                            <i class="fas fa-edit mr-2"></i> Editar Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // TMDB API Configuration
+        const tmdbApiKey = '04c35731a5ee918f014970082a0088b1';
+        const tmdbBaseUrl = 'https://api.themoviedb.org/3';
+        const tmdbImageUrl = 'https://image.tmdb.org/t/p/w300'; // For carousel images
+        const tmdbLargeImageUrl = 'https://image.tmdb.org/t/p/w500'; // For detail modal images
+        const tmdbLogoUrl = 'https://image.tmdb.org/t/p/original'; // For provider logos
+
+        // Firebase Configuration (PASTE YOURS HERE)
+      const firebaseConfig = {
+    apiKey: "AIzaSyB1P9jnrU4KDYB5YU864RIXU2py-oXus1M",
+    authDomain: "cinetrackerpro.firebaseapp.com",
+    projectId: "cinetrackerpro",
+    storageBucket: "cinetrackerpro.firebasestorage.app",
+    messagingSenderId: "648227734700",
+    appId: "1:648227734700:web:0b63845720d524c09ccb09"
+  };
+        
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // DOM Elements (Authentication)
+        const authScreen = document.getElementById('authScreen');
+        const appContent = document.getElementById('appContent');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const registerName = document.getElementById('registerName'); // Adicionado
+        const registerEmail = document.getElementById('registerEmail');
+        const registerPassword = document.getElementById('registerPassword');
+        const registerConfirmPassword = document.getElementById('registerConfirmPassword');
+        const registerBtn = document.getElementById('registerBtn');
+        const registerError = document.getElementById('registerError');
+        const showRegisterLink = document.getElementById('showRegister');
+        const showLoginLink = document.getElementById('showLogin');
+        // const logoutBtnMobile = document.getElementById('logoutBtnMobile'); // Moved into dropdown
+        // const logoutBtnDesktop = document.getElementById('logoutBtnDesktop'); // Moved into dropdown
+
+        // DOM Elements (Existing App)
+        const itemsContainer = document.getElementById('itemsContainer');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const newItemBtn = document.getElementById('newItemBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const modalTitle = document.getElementById('modalTitle');
+        const mediaTypeButtons = document.querySelectorAll('.media-type-btn');
+        const mediaTypeInput = document.getElementById('mediaType'); // This is the hidden input
+        const searchSection = document.getElementById('searchSection');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchResults = document.getElementById('searchResults');
+        const manualEntrySection = document.getElementById('manualEntrySection');
+        const itemName = document.getElementById('itemName');
+        const seasonsEpisodesSection = document.getElementById('seasonsEpisodesSection');
+        const seasonsList = document.getElementById('seasonsList');
+        const addSeasonBtn = document.getElementById('addSeasonBtn');
+        const bookPagesSection = document.getElementById('bookPagesSection');
+        const totalPagesInput = document.getElementById('totalPages');
+        const currentPageInput = document.getElementById('currentPage');
+        const statusSelect = document.getElementById('status');
+        const progressBar = document.getElementById('progressBar');
+        const progressValue = document.getElementById('progressValue');
+        const progressSection = document.getElementById('progressSection');
+        const progressRange = document.getElementById('progressRange'); // New range input for manual progress
+        const rating = document.getElementById('rating');
+        const ratingValue = document.getElementById('ratingValue');
+        const notes = document.getElementById('notes');
+        const saveItemBtn = document.getElementById('saveItemBtn');
+        const imageUrl = document.getElementById('imageUrl');
+        const imagePreview = document.getElementById('imagePreview');
+        const sidebarFilterBtns = document.querySelectorAll('.menu-item[data-filter]');
+        const episodesModal = document.getElementById('episodesModal');
+        const closeEpisodesModal = document.getElementById('closeEpisodesModal');
+        const seriesTitle = document.getElementById('seriesTitle');
+        const seasonsContainer = document.getElementById('seasonsContainer');
+        const saveEpisodesBtn = document.getElementById('saveEpisodesBtn');
+        const platformSelectBtns = document.querySelectorAll('.platform-select-btn');
+        const customPlatformInput = document.getElementById('customPlatform');
+
+        // Carousel elements
+        const recentMoviesCarousel = document.getElementById('recentMoviesCarousel'); // Changed from topRatedMoviesCarousel
+        const recentSeriesCarousel = document.getElementById('recentSeriesCarousel'); // Changed from topRatedSeriesCarousel
+
+        // Counter elements
+        const totalItemsCountMobile = document.getElementById('totalItemsCountMobile');
+        const totalItemsCountDesktop = document.getElementById('totalItemsCountDesktop');
+        const watchingCount = document.getElementById('watchingCount');
+        const completedCount = document.getElementById('completedCount');
+        const plannedCount = document.getElementById('plannedCount');
+        const onHoldCount = document.getElementById('onHoldCount');
+        const droppedCount = document.getElementById('droppedCount');
+
+        // Detail Modal Elements
+        const detailModal = document.getElementById('detailModal');
+        const closeDetailModalBtn = document.getElementById('closeDetailModalBtn');
+        const detailModalTitle = document.getElementById('detailModalTitle');
+        const detailModalImage = document.getElementById('detailModalImage');
+        const detailModalName = document.getElementById('detailModalName');
+        const detailModalType = document.getElementById('detailModalType');
+        const detailModalPlatform = document.getElementById('detailModalPlatform');
+        const detailModalStatusBadge = document.getElementById('detailModalStatusBadge');
+        const detailModalRating = document.getElementById('detailModalRating');
+        const detailModalProgressSection = document.getElementById('detailModalProgressSection');
+        const detailModalProgressBar = document.getElementById('detailModalProgressBar');
+        const detailModalProgressValue = document.getElementById('detailModalProgressValue');
+        const detailModalSeasonsInfo = document.getElementById('detailModalSeasonsInfo');
+        const detailModalSeasonsList = document.getElementById('detailModalSeasonsList');
+        const detailModalBookInfo = document.getElementById('detailModalBookInfo');
+        const detailModalTotalPages = document.getElementById('detailModalTotalPages');
+        const detailModalCurrentPage = document.getElementById('detailModalCurrentPage');
+        const detailModalNotes = document.getElementById('detailModalNotes');
+        const detailModalEditBtn = document.getElementById('detailModalEditBtn');
+        const detailModalProviders = document.getElementById('detailModalProviders'); // New element for providers
+        const detailModalProviderList = document.getElementById('detailModalProviderList'); // New element for provider list
+        const detailModalAddToListBtn = document.getElementById('detailModalAddToListBtn'); // New button to add to list
+
+        // New DOM Elements for User Name and Dropdown
+        const sidebarUserName = document.getElementById('sidebarUserName');
+        const desktopUserName = document.getElementById('desktopUserName');
+        const sidebarUserDropdownToggle = document.getElementById('sidebarUserDropdownToggle');
+        const sidebarUserDropdownMenu = document.getElementById('sidebarUserDropdownMenu');
+        const desktopUserDropdownToggle = document.getElementById('desktopUserDropdownToggle');
+        const desktopUserDropdownMenu = document.getElementById('desktopUserDropdownMenu');
+        const editProfileBtnMobile = document.getElementById('editProfileBtnMobile');
+        const logoutBtnMobile = document.getElementById('logoutBtnMobile');
+        const editProfileBtnDesktop = document.getElementById('editProfileBtnDesktop');
+        const logoutBtnDesktop = document.getElementById('logoutBtnDesktop');
+
+
+        // State
+        let items = []; // Items will now be loaded from Firestore
+        let editingItemId = null;
+        let currentEpisodesItem = null; // Stores a copy of the item being edited in the episodes modal
+        let currentUser = null; // Stores the current authenticated user
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            
+            // Firebase Auth State Listener
+            auth.onAuthStateChanged(async user => { // Adicionado 'async' aqui
+                if (user) {
+                    // User is signed in.
+                    currentUser = user;
+                    authScreen.classList.add('hidden');
+                    appContent.classList.remove('hidden');
+                    loadUserItems(user.uid); // Load items for the authenticated user
+                    fetchRecentMedia('movie');
+                    fetchRecentMedia('tv');
+
+                    // Exibir o nome do usuário
+                    // Buscar o nome do usuário no Firestore
+                    const userDoc = await db.collection('users').doc(user.uid).get();
+                    const userName = userDoc.exists ? userDoc.data().name : user.email; // Pega o nome ou usa o email como fallback
+
+                    if (sidebarUserName) {
+                        // Update the span inside the button, not the button itself
+                        sidebarUserName.childNodes[0].nodeValue = userName + ' '; // Update text node
+                    }
+                    if (desktopUserName) {
+                        desktopUserName.textContent = userName;
+                    }
+
+                } else {
+                    // User is signed out.
+                    currentUser = null;
+                    authScreen.classList.remove('hidden');
+                    appContent.classList.add('hidden');
+                    items = []; // Clear items if no user is logged in
+                    renderItems(); // Render empty list
+                    updateCounters();
+
+                    // Limpar o nome do usuário ao deslogar
+                    if (sidebarUserName) {
+                        sidebarUserName.childNodes[0].nodeValue = 'Usuário '; // Reset text node
+                    }
+                    if (desktopUserName) {
+                        desktopUserName.textContent = 'Usuário';
+                    }
+                }
+            });
+        });
+
+        function setupEventListeners() {
+            // Authentication Event Listeners
+            loginBtn.addEventListener('click', handleLogin);
+            registerBtn.addEventListener('click', handleRegister);
+            showRegisterLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                loginError.classList.add('hidden'); // Clear login error
+            });
+            showLoginLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                registerError.classList.add('hidden'); // Clear register error
+            });
+            
+            // Dropdown Toggles
+            sidebarUserDropdownToggle.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent click from closing immediately
+                sidebarUserDropdownMenu.classList.toggle('show');
+                sidebarUserDropdownToggle.querySelector('.fa-chevron-down').classList.toggle('rotate-180');
+            });
+            desktopUserDropdownToggle.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent click from closing immediately
+                desktopUserDropdownMenu.classList.toggle('show');
+                desktopUserDropdownToggle.querySelector('.fa-chevron-down').classList.toggle('rotate-180');
+            });
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', () => {
+                sidebarUserDropdownMenu.classList.remove('show');
+                sidebarUserDropdownToggle.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+                desktopUserDropdownMenu.classList.remove('show');
+                desktopUserDropdownToggle.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+            });
+
+            // Logout buttons (now inside dropdowns)
+            logoutBtnMobile.addEventListener('click', handleLogout);
+            logoutBtnDesktop.addEventListener('click', handleLogout);
+            
+            // Edit Profile buttons (placeholder for now)
+            editProfileBtnMobile.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Funcionalidade de Editar Perfil em desenvolvimento!');
+                closeSidebar(); // Close sidebar after clicking
+                sidebarUserDropdownMenu.classList.remove('show');
+                sidebarUserDropdownToggle.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+            });
+            editProfileBtnDesktop.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Funcionalidade de Editar Perfil em desenvolvimento!');
+                desktopUserDropdownMenu.classList.remove('show');
+                desktopUserDropdownToggle.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+            });
+
+
+            // Navegação
+            newItemBtn.addEventListener('click', openNewItemModal);
+            closeModalBtn.addEventListener('click', closeModal);
+            closeEpisodesModal.addEventListener('click', closeEpisodesModalHandler);
+            closeDetailModalBtn.addEventListener('click', closeDetailModal); // New: Close detail modal
+            openSidebarBtn.addEventListener('click', openSidebar);
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', (event) => {
+                const sidebar = document.getElementById('sidebar');
+                const openSidebarBtn = document.getElementById('openSidebarBtn');
+                if (window.innerWidth <= 768 && sidebar.classList.contains('open') && 
+                    !sidebar.contains(event.target) && !openSidebarBtn.contains(event.target)) {
+                    closeSidebar();
+                }
+            });
+
+            // Sidebar filters (now also used for top nav)
+            sidebarFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const filter = btn.dataset.filter;
+                    setActiveFilter(btn);
+                    renderItems(filter);
+                    if (window.innerWidth <= 768) {
+                        closeSidebar();
+                    }
+                });
+            });
+
+            // Tipo de mídia
+            mediaTypeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    mediaTypeButtons.forEach(b => b.classList.remove('active', 'border-cineGold', 'bg-cineGold', 'bg-opacity-10'));
+                    btn.classList.add('active', 'border-cineGold', 'bg-cineGold', 'bg-opacity-10');
+                    mediaTypeInput.value = btn.dataset.type;
+                    updateFormFields();
+                });
+            });
+
+            // Busca TMDB
+            searchBtn.addEventListener('click', searchTmdb);
+            searchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    searchTmdb();
+                }
+            });
+
+            // Plataformas
+            platformSelectBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    platformSelectBtns.forEach(b => b.classList.remove('active')); // Desativa todos
+                    btn.classList.add('active'); // Ativa o clicado
+                    customPlatformInput.value = ''; // Limpa o campo customizado
+                });
+            });
+
+            customPlatformInput.addEventListener('input', () => {
+                if (customPlatformInput.value.trim()) {
+                    platformSelectBtns.forEach(b => b.classList.remove('active')); // Desativa botões se digitar no customizado
+                }
+            });
+
+            // Temporadas
+            addSeasonBtn.addEventListener('click', addSeasonInput);
+            
+            // Status e Progresso
+            statusSelect.addEventListener('change', () => {
+                const type = mediaTypeInput.value;
+                if (statusSelect.value === 'completed') {
+                    if (type === 'series') {
+                        // Mark all episodes as watched
+                        const seasonInputs = seasonsList.querySelectorAll('.season-number');
+                        const episodesInputs = seasonsList.querySelectorAll('.episodes-per-season');
+                        seasonInputs.forEach((seasonInput, index) => {
+                            const episodesCount = parseInt(episodesInputs[index].value);
+                            const seasonNumber = parseInt(seasonInput.value);
+                            // This part needs to be careful if currentEpisodesItem is not set (e.g., new item)
+                            // For new items, just fill with true. For existing, update the copy.
+                            if (editingItemId) {
+                                const existingItem = items.find(item => item.id === editingItemId);
+                                if (existingItem && existingItem.seasons) {
+                                    const existingSeason = existingItem.seasons.find(s => s.seasonNumber === seasonNumber);
+                                    if (existingSeason) {
+                                        existingSeason.watchedEpisodes = Array(episodesCount).fill(true);
+                                    }
+                                }
+                            } else {
+                                // For new items, if 'completed' is selected, assume all episodes are watched
+                                // This logic is handled in saveItem, so no direct update here.
+                            }
+                        });
+                    } else if (type === 'books') {
+                        currentPageInput.value = totalPagesInput.value;
+                    }
+                    progressRange.value = 100;
+                    progressBar.style.width = '100%';
+                    progressValue.textContent = '100';
+                } else if (type !== 'series' && type !== 'books') {
+                    // For movies/games, allow manual progress if not completed
+                    // If status changes from completed to something else, reset progress to 0
+                    if (statusSelect.value !== 'completed') {
+                        progressRange.value = 0;
+                        progressBar.style.width = '0%';
+                        progressValue.textContent = '0';
+                    }
+                }
+            });
+
+            progressRange.addEventListener('input', () => {
+                progressValue.textContent = progressRange.value;
+                progressBar.style.width = `${progressRange.value}%`;
+            });
+
+            totalPagesInput.addEventListener('input', updateBookProgress);
+            currentPageInput.addEventListener('input', updateBookProgress);
+
+            // Avaliação
+            rating.addEventListener('input', () => {
+                ratingValue.textContent = rating.value;
+            });
+
+            // Imagem
+            imageUrl.addEventListener('input', updateImagePreview);
+
+            // Salvar item
+            saveItemBtn.addEventListener('click', saveItem);
+
+            // Salvar episódios
+            saveEpisodesBtn.addEventListener('click', saveEpisodes);
+        }
+
+        // --- Firebase Authentication Functions ---
+        async function handleLogin() {
+            const email = loginEmail.value;
+            const password = loginPassword.value;
+            loginError.classList.add('hidden');
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                // User will be handled by onAuthStateChanged
+            } catch (error) {
+                console.error("Login Error:", error.code, error.message);
+                let errorMessage = "Erro ao fazer login. Verifique seu email e senha.";
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = "Usuário não encontrado. Cadastre-se ou verifique o email.";
+                } else if (error.code === 'auth/wrong-password') {
+                    errorMessage = "Senha incorreta.";
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = "Email inválido.";
+                }
+                loginError.textContent = errorMessage;
+                loginError.classList.remove('hidden');
+            }
+        }
+
+        async function handleRegister() {
+            const name = registerName.value.trim(); // Pega o nome
+            const email = registerEmail.value;
+            const password = registerPassword.value;
+            const confirmPassword = registerConfirmPassword.value;
+            registerError.classList.add('hidden');
+
+            if (!name) {
+                registerError.textContent = "Por favor, insira seu nome.";
+                registerError.classList.remove('hidden');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                registerError.textContent = "As senhas não coincidem.";
+                registerError.classList.remove('hidden');
+                return;
+            }
+            if (password.length < 6) {
+                registerError.textContent = "A senha deve ter pelo menos 6 caracteres.";
+                registerError.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                // User will be handled by onAuthStateChanged
+                // Criar um documento de usuário no Firestore com o nome
+                await db.collection('users').doc(userCredential.user.uid).set({
+                    email: userCredential.user.email,
+                    name: name, // Salva o nome do usuário
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Register Error:", error.code, error.message);
+                let errorMessage = "Erro ao cadastrar. Tente novamente.";
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = "Este email já está em uso.";
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = "Email inválido.";
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = "A senha é muito fraca.";
+                }
+                registerError.textContent = errorMessage;
+                registerError.classList.remove('hidden');
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await auth.signOut();
+                // User will be handled by onAuthStateChanged
+            } catch (error) {
+                console.error("Logout Error:", error.message);
+                alert("Erro ao sair: " + error.message);
+            }
+        }
+
+        // --- Firebase Firestore Data Management Functions ---
+        async function loadUserItems(userId) {
+            try {
+                const snapshot = await db.collection('users').doc(userId).collection('mediaItems').orderBy('lastUpdated', 'desc').get();
+                items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderItems();
+                updateCounters();
+            } catch (error) {
+                console.error("Error loading user items:", error);
+                alert("Erro ao carregar seus itens. Tente novamente.");
+            }
+        }
+
+        async function saveItemToFirestore(item) {
+            if (!currentUser) {
+                alert("Você precisa estar logado para salvar itens.");
+                return;
+            }
+            try {
+                const itemToSave = { ...item };
+                // Remove 'id' if it's a new item, Firestore will generate one
+                if (!editingItemId) {
+                    delete itemToSave.id;
+                    itemToSave.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                }
+                itemToSave.lastUpdated = firebase.firestore.FieldValue.serverTimestamp();
+
+                if (editingItemId) {
+                    await db.collection('users').doc(currentUser.uid).collection('mediaItems').doc(editingItemId).update(itemToSave);
+                } else {
+                    await db.collection('users').doc(currentUser.uid).collection('mediaItems').add(itemToSave);
+                }
+                // Reload items after save to ensure data consistency
+                loadUserItems(currentUser.uid);
+            } catch (error) {
+                console.error("Error saving item:", error);
+                alert("Erro ao salvar item. Tente novamente.");
+            }
+        }
+
+        async function deleteItemFromFirestore(itemId) {
+            if (!currentUser) {
+                alert("Você precisa estar logado para excluir itens.");
+                return;
+            }
+            try {
+                await db.collection('users').doc(currentUser.uid).collection('mediaItems').doc(itemId).delete();
+                // Reload items after delete
+                loadUserItems(currentUser.uid);
+            } catch (error) {
+                console.error("Error deleting item:", error);
+                alert("Erro ao excluir item. Tente novamente.");
+            }
+        }
+
+        // Override existing saveItem and deleteItem functions to use Firestore
+        function saveItem() {
+            const type = mediaTypeInput.value;
+            const name = itemName.value.trim();
+            
+            if (!name) {
+                alert('Por favor, insira um nome para o item.');
+                return;
+            }
+            
+            let platform = '';
+            const activePlatformBtn = document.querySelector('.platform-select-btn.active');
+            if (activePlatformBtn) {
+                platform = activePlatformBtn.dataset.platform;
+            } else if (customPlatformInput.value.trim()) {
+                platform = customPlatformInput.value.trim();
+            }
+            
+            const newItem = {
+                type: type,
+                name: name,
+                platform: platform,
+                status: statusSelect.value,
+                progress: 0,
+                rating: parseFloat(rating.value) || 0,
+                notes: notes.value.trim(),
+                imageUrl: imageUrl.value.trim() || getDefaultPlaceholderImage(type),
+                seasons: [],
+                totalPages: 0,
+                currentPage: 0
+            };
+            
+            if (type === 'series') {
+                const seasonInputs = seasonsList.querySelectorAll('.season-number');
+                const episodesInputs = seasonsList.querySelectorAll('.episodes-per-season');
+                
+                let totalEpisodes = 0;
+                let watchedEpisodes = 0;
+                
+                newItem.seasons = Array.from(seasonInputs).map((seasonInput, index) => {
+                    const seasonNumber = parseInt(seasonInput.value);
+                    const episodesCount = parseInt(episodesInputs[index].value);
+                    
+                    let watched = Array(episodesCount).fill(false);
+                    if (editingItemId) {
+                        const existingItem = items.find(item => item.id === editingItemId);
+                        if (existingItem && existingItem.seasons) {
+                            const existingSeason = existingItem.seasons.find(s => s.seasonNumber === seasonNumber);
+                            if (existingSeason && existingSeason.watchedEpisodes) {
+                                for (let i = 0; i < Math.min(episodesCount, existingSeason.watchedEpisodes.length); i++) {
+                                    watched[i] = existingSeason.watchedEpisodes[i];
+                                }
+                            }
+                        }
+                    }
+                    totalEpisodes += episodesCount;
+                    watchedEpisodes += watched.filter(e => e).length;
+                    return { seasonNumber, episodesCount, watchedEpisodes: watched };
+                });
+                
+                newItem.progress = totalEpisodes > 0 ? Math.round((watchedEpisodes / totalEpisodes) * 100) : 0;
+                if (watchedEpisodes === totalEpisodes && totalEpisodes > 0) {
+                    newItem.status = 'completed';
+                } else if (newItem.status === 'completed' && watchedEpisodes < totalEpisodes) {
+                    newItem.status = 'watching';
+                }
+
+            } else if (type === 'books') {
+                newItem.totalPages = parseInt(totalPagesInput.value) || 0;
+                newItem.currentPage = parseInt(currentPageInput.value) || 0;
+
+                if (newItem.totalPages > 0 && newItem.currentPage >= 0) {
+                    newItem.progress = Math.round((newItem.currentPage / newItem.totalPages) * 100);
+                    if (newItem.progress > 100) newItem.progress = 100;
+                } else {
+                    newItem.progress = 0;
+                }
+
+                if (newItem.currentPage >= newItem.totalPages && newItem.totalPages > 0) {
+                    newItem.status = 'completed';
+                } else if (newItem.status === 'completed' && newItem.currentPage < newItem.totalPages) {
+                    newItem.status = 'reading';
+                }
+
+            } else {
+                newItem.progress = parseInt(progressRange.value) || 0;
+                if (newItem.status === 'completed') {
+                    newItem.progress = 100;
+                }
+            }
+            
+            saveItemToFirestore(newItem);
+            closeModal();
+        }
+
+        function saveEpisodes() {
+            if (!currentEpisodesItem || !currentUser) return;
+            
+            let totalEpisodes = 0;
+            let watchedEpisodes = 0;
+            
+            currentEpisodesItem.seasons.forEach(season => {
+                totalEpisodes += season.episodesCount;
+                watchedEpisodes += season.watchedEpisodes.filter(e => e).length;
+            });
+            
+            currentEpisodesItem.progress = totalEpisodes > 0 ? Math.round((watchedEpisodes / totalEpisodes) * 100) : 0;
+            
+            if (watchedEpisodes === totalEpisodes && totalEpisodes > 0) {
+                currentEpisodesItem.status = 'completed';
+            } else if (currentEpisodesItem.status === 'completed' && watchedEpisodes < totalEpisodes) {
+                currentEpisodesItem.status = 'watching';
+            }
+            
+            // Update Firestore
+            db.collection('users').doc(currentUser.uid).collection('mediaItems').doc(currentEpisodesItem.id).update({
+                seasons: currentEpisodesItem.seasons,
+                progress: currentEpisodesItem.progress,
+                status: currentEpisodesItem.status,
+                lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                loadUserItems(currentUser.uid); // Reload to update UI
+                episodesModal.classList.add('hidden');
+            }).catch(error => {
+                console.error("Error updating episodes:", error);
+                alert("Erro ao salvar alterações nos episódios.");
+            });
+        }
+
+        // Override deleteItem to use Firestore
+        function deleteItem(itemId) {
+            if (confirm('Tem certeza que deseja excluir este item?')) {
+                deleteItemFromFirestore(itemId);
+            }
+        }
+
+        // The rest of your existing JavaScript functions (openNewItemModal, closeModal, etc.)
+        // should remain largely the same, but ensure they call the Firestore-integrated
+        // saveItem, deleteItem, and loadUserItems functions where appropriate.
+
+        // Example: The generateExampleData function should now only be called if no user is logged in
+        // or if you want to provide a way for users to import example data.
+        // For now, remove its call from DOMContentLoaded as items will be loaded from Firestore.
+        // If you want to keep it for new users, you could call it after a user registers for the first time.
+        function generateExampleData() {
+            // This function is now primarily for populating initial data for a new user
+            // if you choose to implement an "import example data" feature.
+            // It should NOT be called on every page load if using Firebase.
+            const exampleItems = [
+                {
+                    type: 'series', name: 'Breaking Bad', platform: 'Netflix',
+                    seasons: [
+                        { seasonNumber: 1, episodesCount: 7, watchedEpisodes: Array(7).fill(true) },
+                        { seasonNumber: 2, episodesCount: 13, watchedEpisodes: Array(13).fill(true) },
+                        { seasonNumber: 3, episodesCount: 13, watchedEpisodes: Array(13).fill(true) },
+                        { seasonNumber: 4, episodesCount: 13, watchedEpisodes: Array(13).fill(true) },
+                        { seasonNumber: 5, episodesCount: 16, watchedEpisodes: Array(16).fill(true) }
+                    ],
+                    status: 'completed', progress: 100, rating: 9.5, notes: 'Uma das melhores séries já feitas. Atuações incríveis!',
+                    imageUrl: 'https://image.tmdb.org/t/p/w500/ggFHVpV565fhQFBLfVkYc2ZgFpy.jpg',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                {
+                    type: 'movies', name: 'O Poderoso Chefão', platform: 'Amazon Prime Video',
+                    status: 'completed', progress: 100, rating: 9.0, notes: 'Clássico do cinema que redefine o gênero.',
+                    imageUrl: 'https://image.tmdb.org/t/p/w500/iVNq2v2I2C1z1Q20Q20Q20Q20Q20Q20.jpg',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                {
+                    type: 'games', name: 'The Witcher 3: Wild Hunt', platform: 'Steam',
+                    status: 'playing', progress: 75, rating: 10.0, notes: 'Jogo incrível com história envolvente e mundo aberto vasto.',
+                    imageUrl: 'https://image.tmdb.org/t/p/w500/jtnfNk5C7bXyv2Cj2C2C2C2C2C2C2C.jpg',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                {
+                    type: 'books', name: '1984', platform: 'Kindle',
+                    status: 'completed', progress: 100, rating: 8.5, notes: 'Leitura obrigatória sobre vigilância e controle.',
+                    imageUrl: 'https://image.tmdb.org/t/p/w500/qW1U2C2C2C2C2C2C2C2C2C2C2C2C2C.jpg',
+                    totalPages: 328, currentPage: 328,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                {
+                    type: 'series', name: 'The Mandalorian', platform: 'Disney+',
+                    seasons: [
+                        { seasonNumber: 1, episodesCount: 8, watchedEpisodes: Array(8).fill(true) },
+                        { seasonNumber: 2, episodesCount: 8, watchedEpisodes: Array(8).fill(true) },
+                        { seasonNumber: 3, episodesCount: 8, watchedEpisodes: Array(4).fill(true).concat(Array(4).fill(false)) }
+                    ],
+                    status: 'watching', progress: 75, rating: 8.7, notes: 'Excelente expansão do universo Star Wars.',
+                    imageUrl: 'https://image.tmdb.org/t/p/w500/eU1Qf02C2C2C2C2C2C2C2C2C2C2C2C.jpg',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                {
+                    type: 'games', name: 'Cyberpunk 2077', platform: 'Epic Games Store',
+                    status: 'wishlist', progress: 0, rating: 0, notes: 'Ansioso para jogar!',
+                    imageUrl: 'https://image.tmdb.org/t/p/w500/qW1U2C2C2C2C2C2C2C2C2C2C2C2C2C.jpg',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                },
+                {
+                    type: 'books', name: 'Duna', platform: 'Physical Media',
+                    status: 'reading', progress: 30, rating: 0, notes: 'Começando a ler, muito bom até agora.',
+                    imageUrl: 'https://image.tmdb.org/t/p/w500/qW1U2C2C2C2C2C2C2C2C2C2C2C2C2C.jpg',
+                    totalPages: 600, currentPage: 180,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                }
+            ];
+            
+            // Add these items to the current user's collection
+            if (currentUser) {
+                const batch = db.batch();
+                exampleItems.forEach(item => {
+                    const docRef = db.collection('users').doc(currentUser.uid).collection('mediaItems').doc();
+                    batch.set(docRef, item);
+                });
+                batch.commit().then(() => {
+                    console.log("Example data added for new user.");
+                    loadUserItems(currentUser.uid); // Reload to show example data
+                }).catch(error => {
+                    console.error("Error adding example data:", error);
+                });
+            }
+        }
+
+        // --- Existing functions (unchanged logic, but now operate on 'items' array which is synced with Firestore) ---
+        function openNewItemModal() {
+            editingItemId = null;
+            resetModal();
+            modalTitle.textContent = 'Adicionar Novo Item';
+            modalOverlay.classList.remove('hidden');
+            mediaTypeButtons[0].click();
+        }
+
+        function closeModal() {
+            modalOverlay.classList.add('hidden');
+        }
+
+        function closeEpisodesModalHandler() {
+            episodesModal.classList.add('hidden');
+        }
+
+        function closeDetailModal() {
+            detailModal.classList.add('hidden');
+        }
+
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function setActiveFilter(activeBtn) {
+            document.querySelectorAll('.menu-item[data-filter]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const filterType = activeBtn.dataset.filter;
+            document.querySelectorAll(`.menu-item[data-filter="${filterType}"]`).forEach(btn => {
+                btn.classList.add('active');
+            });
+            updateCounters();
+        }
+
+        function resetModal() {
+            itemName.value = '';
+            mediaTypeInput.value = 'series';
+            statusSelect.value = 'watching';
+            progressRange.value = '0';
+            progressValue.textContent = '0';
+            progressBar.style.width = '0%';
+            rating.value = '0';
+            ratingValue.textContent = '0';
+            notes.value = '';
+            imageUrl.value = '';
+            imagePreview.src = '';
+            imagePreview.classList.add('hidden');
+            searchInput.value = '';
+            searchResults.classList.add('hidden');
+            searchResults.innerHTML = '';
+            customPlatformInput.value = '';
+            platformSelectBtns.forEach(b => b.classList.remove('active'));
+            totalPagesInput.value = '';
+            currentPageInput.value = '';
+
+            seasonsList.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <input type="number" min="1" value="1" class="season-number w-16 cine-input text-center">
+                    <span class="text-xs text-cineWhite opacity-70">Temporada</span>
+                    <input type="number" min="1" value="10" class="episodes-per-season flex-grow cine-input text-sm" placeholder="Episódios">
+                    <button class="remove-season-btn text-red-500 hover:text-red-600 text-xl transition-colors duration-200 hidden">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            updateRemoveButtonsVisibility();
+            updateFormFields();
+            mediaTypeButtons[0].click();
+        }
+
+        function updateFormFields() {
+            const type = mediaTypeInput.value;
+            
+            let statusOptions = '';
+            if (type === 'series' || type === 'movies') {
+                statusOptions = `
+                    <option value="watching">Assistindo</option>
+                    <option value="completed">Completo</option>
+                    <option value="plan_to_watch">Planejo assistir</option>
+                    <option value="on_hold">Em pausa</option>
+                    <option value="dropped">Abandonado</option>
+                `;
+            } else if (type === 'games') {
+                statusOptions = `
+                    <option value="playing">Jogando</option>
+                    <option value="completed">Concluído</option>
+                    <option value="wishlist">Lista de Desejos</option>
+                    <option value="on_hold">Em pausa</option>
+                    <option value="dropped">Abandonado</option>
+                `;
+            } else if (type === 'books') {
+                statusOptions = `
+                    <option value="reading">Lendo</option>
+                    <option value="completed">Concluído</option>
+                    <option value="plan_to_read">Planejo ler</option>
+                    <option value="on_hold">Em pausa</option>
+                    <option value="dropped">Abandonado</option>
+                `;
+            }
+            statusSelect.innerHTML = statusOptions;
+            statusSelect.value = 'watching';
+
+            if (type === 'series' || type === 'movies') {
+                searchSection.classList.remove('hidden');
+            } else {
+                searchSection.classList.add('hidden');
+            }
+            
+            if (type === 'series') {
+                seasonsEpisodesSection.classList.remove('hidden');
+                progressSection.classList.add('hidden');
+                bookPagesSection.classList.add('hidden');
+            } else if (type === 'books') {
+                seasonsEpisodesSection.classList.add('hidden');
+                progressSection.classList.remove('hidden');
+                bookPagesSection.classList.remove('hidden');
+            }
+            else {
+                seasonsEpisodesSection.classList.add('hidden');
+                progressSection.classList.remove('hidden');
+                bookPagesSection.classList.add('hidden');
+            }
+        }
+
+        function updateBookProgress() {
+            const total = parseInt(totalPagesInput.value);
+            const current = parseInt(currentPageInput.value);
+
+            if (!isNaN(total) && total > 0 && !isNaN(current) && current >= 0) {
+                let calculatedProgress = Math.round((current / total) * 100);
+                if (calculatedProgress > 100) calculatedProgress = 100;
+                progressRange.value = calculatedProgress;
+                progressValue.textContent = calculatedProgress;
+                progressBar.style.width = `${calculatedProgress}%`;
+
+                if (current >= total && total > 0) {
+                    statusSelect.value = 'completed';
+                } else if (statusSelect.value === 'completed') {
+                    statusSelect.value = 'reading';
+                }
+            } else {
+                progressRange.value = 0;
+                progressValue.textContent = 0;
+                progressBar.style.width = '0%';
+            }
+        }
+
+        function addSeasonInput(seasonNum = null, episodesCount = null) {
+            const seasonInputs = seasonsList.querySelectorAll('.season-number');
+            const newSeasonNumber = seasonNum !== null ? seasonNum : seasonInputs.length + 1;
+            const newEpisodesCount = episodesCount !== null ? episodesCount : 10;
+            
+            const seasonDiv = document.createElement('div');
+            seasonDiv.className = 'flex items-center space-x-2 mb-2';
+            seasonDiv.innerHTML = `
+                <input type="number" min="1" value="${newSeasonNumber}" class="season-number w-16 cine-input text-center">
+                <span class="text-xs text-cineWhite opacity-70">Temporada</span>
+                <input type="number" min="1" value="${newEpisodesCount}" class="episodes-per-season flex-grow cine-input text-sm" placeholder="Episódios">
+                <button class="remove-season-btn text-red-500 hover:text-red-600 text-xl transition-colors duration-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            seasonsList.appendChild(seasonDiv);
+            
+            seasonDiv.querySelector('.remove-season-btn').addEventListener('click', () => {
+                seasonDiv.remove();
+                renumberSeasons();
+                updateRemoveButtonsVisibility();
+            });
+            
+            updateRemoveButtonsVisibility();
+        }
+
+        function renumberSeasons() {
+            const seasonInputs = seasonsList.querySelectorAll('.season-number');
+            seasonInputs.forEach((input, index) => {
+                input.value = index + 1;
+            });
+        }
+
+        function updateRemoveButtonsVisibility() {
+            const removeButtons = seasonsList.querySelectorAll('.remove-season-btn');
+            removeButtons.forEach(btn => {
+                btn.classList.toggle('hidden', removeButtons.length <= 1);
+            });
+        }
+
+        async function searchTmdb() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            const type = mediaTypeInput.value === 'series' ? 'tv' : 'movie';
+            const url = `${tmdbBaseUrl}/search/${type}?api_key=${tmdbApiKey}&query=${encodeURIComponent(query)}&language=pt-BR`;
+
+            searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            searchBtn.disabled = true;
+            searchResults.innerHTML = '';
+            searchResults.classList.remove('hidden');
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    searchResults.innerHTML = '';
+                    data.results.slice(0, 5).forEach(result => {
+                        const resultDiv = document.createElement('div');
+                        resultDiv.className = 'flex items-center p-3 hover:bg-cineLight hover:bg-opacity-20 cursor-pointer transition-colors duration-200';
+                        resultDiv.innerHTML = `
+                            <img src="${result.poster_path ? `https://image.tmdb.org/t/p/w92${result.poster_path}` : getDefaultPlaceholderImage(mediaTypeInput.value)}" 
+                                 alt="${mediaTypeInput.value === 'series' ? result.name : result.title}"
+                                 class="w-16 h-24 object-cover rounded shadow-md">
+                            <div class="ml-3 flex-1">
+                                <div class="font-medium text-cineWhite truncate">${mediaTypeInput.value === 'series' ? result.name : result.title}</div>
+                                <div class="text-xs text-cineWhite opacity-70">${result.release_date || result.first_air_date ? new Date(result.release_date || result.first_air_date).getFullYear() : 'Ano desconhecido'}</div>
+                                <div class="mt-1 flex items-center">
+                                    <i class="fas fa-star text-xs text-cineGold"></i>
+                                    <span class="text-xs text-cineWhite ml-1">${result.vote_average ? result.vote_average.toFixed(1) : 'N/A'}</span>
+                                </div>
+                            </div>
+                        `;
+                        
+                        resultDiv.addEventListener('click', () => {
+                            populateFromTmdbResult(result);
+                        });
+                        
+                        searchResults.appendChild(resultDiv);
+                    });
+                } else {
+                    searchResults.innerHTML = '<div class="p-4 text-center text-cineWhite opacity-70">Nenhum resultado encontrado</div>';
+                }
+            } catch (error) {
+                console.error('Erro ao buscar na TMDB:', error);
+                searchResults.innerHTML = '<div class="p-4 text-center text-red-400">Erro ao buscar. Tente novamente.</div>';
+            } finally {
+                searchBtn.innerHTML = '<i class="fas fa-search"></i>';
+                searchBtn.disabled = false;
+            }
+        }
+
+        async function populateFromTmdbResult(result) {
+            const isSeries = mediaTypeInput.value === 'series';
+            itemName.value = isSeries ? result.name : result.title;
+            
+            if (isSeries && result.id) {
+                try {
+                    const detailsUrl = `${tmdbBaseUrl}/tv/${result.id}?api_key=${tmdbApiKey}&language=pt-BR`;
+                    const response = await fetch(detailsUrl);
+                    const details = await response.json();
+                    
+                    seasonsList.innerHTML = '';
+                    
+                    if (details.seasons && details.seasons.length > 0) {
+                        const sortedSeasons = details.seasons.sort((a, b) => a.season_number - b.season_number);
+                        const regularSeasons = sortedSeasons.filter(season => season.season_number > 0);
+                        
+                        regularSeasons.forEach(season => {
+                            addSeasonInput(season.season_number, season.episode_count);
+                        });
+                    } else {
+                        addSeasonInput(1, 10);
+                    }
+                    
+                    updateRemoveButtonsVisibility();
+                } catch (error) {
+                    console.error('Erro ao buscar detalhes da série:', error);
+                    seasonsList.innerHTML = '';
+                    addSeasonInput(1, 10);
+                    updateRemoveButtonsVisibility();
+                }
+            } else {
+                seasonsList.innerHTML = '';
+                addSeasonInput(1, 10);
+                updateRemoveButtonsVisibility();
+            }
+            
+            const imagePath = result.poster_path ? `${tmdbLargeImageUrl}${result.poster_path}` : '';
+            imageUrl.value = imagePath;
+            imagePreview.src = imagePath;
+            imagePreview.classList.toggle('hidden', !imagePath);
+            
+            searchInput.value = '';
+            searchResults.classList.add('hidden');
+        }
+
+        function updateImagePreview() {
+            const url = imageUrl.value.trim();
+            if (url) {
+                imagePreview.src = url;
+                imagePreview.classList.remove('hidden');
+            } else {
+                imagePreview.src = '';
+                imagePreview.classList.add('hidden');
+            }
+        }
+
+        function renderItems(filter = 'all') {
+            itemsContainer.innerHTML = '';
+            
+            const filteredItems = filter === 'all' ? items : items.filter(item => item.type === filter);
+            
+            if (filteredItems.length === 0) {
+                itemsContainer.innerHTML = `
+                    <div class="col-span-full flex flex-col items-center justify-center py-10 text-center">
+                        <i class="fas fa-film text-5xl text-cineGold opacity-50 mb-4"></i>
+                        <h3 class="text-xl font-bold text-cineWhite mb-2">Nenhum item encontrado</h3>
+                        <p class="text-sm text-cineWhite opacity-80 mt-2">Clique em "Adicionar Item" para começar</p>
+                        <button id="emptyAddBtn" class="flex items-center space-x-2 bg-gradient-to-r from-cineGold to-cineRed px-5 py-2.5 rounded-lg shadow-lg hover:shadow-xl hover:opacity-90 transition-all duration-300">
+                            <i class="fas fa-plus"></i>
+                            <span class="font-bold">Adicionar Item</span>
+                        </button>
+                    </div>
+                `;
+                document.getElementById('emptyAddBtn').addEventListener('click', () => {
+                    openNewItemModal();
+                });
+                return;
+            }
+            
+            filteredItems.sort((a, b) => {
+                const dateA = a.lastUpdated && a.lastUpdated.toDate ? a.lastUpdated.toDate() : new Date(0);
+                const dateB = b.lastUpdated && b.lastUpdated.toDate ? b.lastUpdated.toDate() : new Date(0);
+                return dateB - dateA;
+            });
+            
+            filteredItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'media-card bg-gradient-to-br from-cineLight to-cineDark rounded-lg overflow-hidden shadow-xl transition-all duration-300';
+                card.dataset.itemId = item.id;
+
+                card.addEventListener('click', () => showDetailModal(item.id));
+                
+                let statusBadgeClass = '';
+                switch (item.status) {
+                    case 'watching': 
+                    case 'playing': 
+                    case 'reading': statusBadgeClass = 'bg-blue-500'; break;
+                    case 'completed': statusBadgeClass = 'bg-green-500'; break;
+                    case 'plan_to_watch': 
+                    case 'wishlist': 
+                    case 'plan_to_read': statusBadgeClass = 'bg-blue-500'; break;
+                    case 'on_hold': statusBadgeClass = 'bg-yellow-500'; break;
+                    case 'dropped': statusBadgeClass = 'bg-red-500'; break;
+                    default: statusBadgeClass = 'bg-gray-500';
+                }
+                
+                let typeIcon = '';
+                switch (item.type) {
+                    case 'series': typeIcon = '<i class="fas fa-tv"></i>'; break;
+                    case 'movies': typeIcon = '<i class="fas fa-film"></i>'; break;
+                    case 'games': typeIcon = '<i class="fas fa-gamepad"></i>'; break;
+                    case 'books': typeIcon = '<i class="fas fa-book"></i>'; break;
+                }
+                
+                let seriesInfo = '';
+                let totalEpisodesOverall = 0;
+                let watchedEpisodesCount = 0;
+
+                if (item.type === 'series') {
+                    const totalSeasons = item.seasons ? item.seasons.length : 0;
+                    if (item.seasons) {
+                        item.seasons.forEach(season => {
+                            totalEpisodesOverall += season.episodesCount;
+                            watchedEpisodesCount += season.watchedEpisodes ? season.watchedEpisodes.filter(e => e).length : 0;
+                        });
+                    }
+                    
+                    seriesInfo = `
+                        <div class="flex justify-between text-xs text-cineWhite opacity-80 mt-2">
+                            <span>${totalSeasons} Temp</span>
+                            <span>${watchedEpisodesCount}/${totalEpisodesOverall} Eps</span>
+                        </div>
+                    `;
+                } else if (item.type === 'books') {
+                    seriesInfo = `
+                        <div class="flex justify-between text-xs text-cineWhite opacity-80 mt-2">
+                            <span>Páginas: ${item.currentPage || 0}/${item.totalPages || 0}</span>
+                        </div>
+                    `;
+                }
+                
+                let platformDisplay = '';
+                if (item.platform) {
+                    const platformIcons = {
+                        'Netflix': 'https://upload.wikimedia.org/wikipedia/commons/7/77/Netflix_icon.svg',
+                        'Disney+': 'https://upload.wikimedia.org/wikipedia/commons/3/3e/Disney%2B_logo.svg',
+                        'Amazon Prime Video': 'https://upload.wikimedia.org/wikipedia/commons/1/1b/Amazon_Prime_Video_Logo_%282015%29.svg',
+                        'HBO Max': 'https://upload.wikimedia.org/wikipedia/commons/1/17/HBO_Max_Logo.svg',
+                        'Steam': 'https://upload.wikimedia.org/wikipedia/commons/8/8c/STEAM_icon_logo.svg',
+                        'Epic Games Store': 'https://upload.wikimedia.org/wikipedia/commons/3/31/Epic_Games_logo.svg',
+                        'Google Play Books': 'https://upload.wikimedia.org/wikipedia/commons/a/a5/Google_Play_Books_icon_%282016%29.svg',
+                        'Kindle': 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Amazon_Kindle_logo.svg',
+                        'Physical Media': '<i class="fas fa-compact-disc"></i>'
+                    };
+                    
+                    const iconHtml = platformIcons[item.platform] ? 
+                                     (platformIcons[item.platform].startsWith('<i') ? platformIcons[item.platform] : `<img src="${platformIcons[item.platform]}" alt="${item.platform}" class="w-4 h-4 mr-1">`) :
+                                     `<span class="w-4 h-4 mr-1 flex items-center justify-center text-cineGold">${item.platform.substring(0, 2).toUpperCase()}</span>`;
+                    
+                    platformDisplay = `
+                        <div class="flex items-center mt-1 text-xs text-cineWhite opacity-80">
+                            ${iconHtml}
+                            <span class="truncate">${item.platform.length > 12 ? item.platform.substring(0, 10) + '...' : item.platform}</span>
+                        </div>
+                    `;
+                }
+                
+                let ratingStars = '';
+                if (item.rating > 0) {
+                    const fullStars = Math.floor(item.rating / 2);
+                    const halfStar = item.rating % 2 >= 0.5 ? 1 : 0;
+                    
+                    ratingStars = `
+                        <div class="flex items-center mt-2">
+                            ${Array(fullStars).fill('<i class="fas fa-star text-cineGold text-sm"></i>').join('')}
+                            ${halfStar ? '<i class="fas fa-star-half-alt text-cineGold text-sm"></i>' : ''}
+                            ${Array(5 - fullStars - halfStar).fill('<i class="far fa-star text-cineGold text-sm"></i>').join('')}
+                            <span class="text-xs text-cineWhite opacity-80 ml-1">${item.rating.toFixed(1)}</span>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    <div class="relative h-64">
+                        <img src="${item.imageUrl}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='${getDefaultPlaceholderImage(item.type)}'; this.onerror=null;">
+                        <span class="status-badge absolute top-3 left-3 ${statusBadgeClass}">
+                            ${getStatusText(item.status)}
+                        </span>
+                        <span class="absolute top-3 right-3 bg-cineDark bg-opacity-80 text-xs font-semibold flex items-center px-2 py-1 rounded-full">
+                            ${typeIcon}
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-lg font-bold text-cineWhite truncate">${item.name}</h3>
+                        ${platformDisplay}
+                        ${ratingStars}
+                        ${seriesInfo}
+                        <div class="mt-3">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: ${item.progress}%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-cineWhite opacity-80 mt-1">
+                                <span>Progresso</span>
+                                <span>${item.progress}%</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between mt-4">
+                            <button class="edit-btn cine-btn flex items-center justify-center px-3 py-1.5 rounded-lg text-sm text-cineWhite hover:text-cineGold" data-id="${item.id}">
+                                <i class="fas fa-edit mr-1"></i> Editar
+                            </button>
+                            ${item.type === 'series' ? `
+                            <button class="episodes-btn bg-gradient-to-r from-cineGold to-cineRed px-3 py-1.5 rounded-lg text-sm text-cineDark font-medium hover:opacity-90 transition-all duration-300" data-id="${item.id}">
+                                <i class="fas fa-list mr-1"></i> Episódios
+                            </button>
+                            ` : `
+                            <button class="toggle-completed-btn px-3 py-1.5 rounded-lg text-sm font-medium ${item.status === 'completed' ? 'bg-green-500 text-cineDark' : 'cine-btn text-cineWhite'}" data-id="${item.id}">
+                                <i class="fas fa-${item.status === 'completed' ? 'check' : 'play'} mr-1"></i>
+                                ${item.status === 'completed' ? 'Completo' : 'Marcar'}
+                            </button>
+                            `}
+                            <button class="delete-btn px-3 py-1.5 bg-cineDark hover:bg-cineRed hover:text-cineWhite text-red-500 rounded-lg transition-colors duration-200" data-id="${item.id}">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                card.querySelector('.edit-btn').addEventListener('click', (e) => { e.stopPropagation(); editItem(item.id); });
+                
+                if (item.type === 'series') {
+                    card.querySelector('.episodes-btn').addEventListener('click', (e) => { e.stopPropagation(); showEpisodes(item.id); });
+                } else {
+                    card.querySelector('.toggle-completed-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleCompleted(item.id); });
+                }
+
+                card.querySelector('.delete-btn').addEventListener('click', (e) => { e.stopPropagation(); deleteItem(item.id); });
+                
+                itemsContainer.appendChild(card);
+            });
+        }
+
+        function showEpisodes(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item || item.type !== 'series') return;
+
+            currentEpisodesItem = JSON.parse(JSON.stringify(item)); 
+            seriesTitle.textContent = item.name;
+            seasonsContainer.innerHTML = '';
+
+            if (!currentEpisodesItem.seasons || currentEpisodesItem.seasons.length === 0) {
+                seasonsContainer.innerHTML = `
+                    <div class="text-center py-10 text-cineWhite opacity-70">
+                        <i class="fas fa-film text-4xl mb-4"></i>
+                        <p>Nenhuma temporada disponível para esta série.</p>
+                    </div>
+                `;
+                saveEpisodesBtn.classList.add('hidden');
+            } else {
+                saveEpisodesBtn.classList.remove('hidden');
+                currentEpisodesItem.seasons.sort((a, b) => a.seasonNumber - b.seasonNumber).forEach(season => {
+                    const seasonDiv = document.createElement('div');
+                    seasonDiv.className = 'bg-cineLight bg-opacity-10 rounded-lg p-4';
+
+                    const watchedCount = season.watchedEpisodes ? season.watchedEpisodes.filter(e => e).length : 0;
+                    const seasonProgress = season.episodesCount > 0 ? (watchedCount / season.episodesCount) * 100 : 0;
+
+                    const headerDiv = document.createElement('div');
+                    headerDiv.className = 'flex justify-between items-center mb-3';
+                    headerDiv.innerHTML = `
+                        <h3 class="text-lg font-bold text-cineGold">Temporada ${season.seasonNumber}</h3>
+                        <div class="flex items-center">
+                            <span class="text-xs text-cineWhite opacity-80 mr-2">
+                                ${watchedCount}/${season.episodesCount} assistidos
+                            </span>
+                            <div class="w-20 bg-cineDark rounded-full h-2">
+                                <div class="bg-cineGold h-2 rounded-full" 
+                                    style="width: ${seasonProgress}%"></div>
+                            </div>
+                        </div>
+                    `;
+
+                    const episodesGrid = document.createElement('div');
+                    episodesGrid.className = 'grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-2';
+
+                    for (let i = 1; i <= season.episodesCount; i++) {
+                        const epBtn = document.createElement('button');
+                        const isWatched = season.watchedEpisodes ? season.watchedEpisodes[i-1] || false : false;
+                        epBtn.className = `w-full h-8 flex items-center justify-center rounded text-xs font-medium 
+                                        ${isWatched ? 'bg-green-500 text-cineDark hover:bg-green-600' : 'bg-cineDark hover:bg-cineLight text-cineWhite'}`;
+                        epBtn.textContent = i;
+                        epBtn.dataset.season = season.seasonNumber;
+                        epBtn.dataset.episode = i;
+                        
+                        epBtn.addEventListener('click', function() {
+                            const clickedSeasonNum = parseInt(this.dataset.season);
+                            const clickedEpisodeIndex = parseInt(this.dataset.episode) - 1;
+                            
+                            const targetSeason = currentEpisodesItem.seasons.find(s => s.seasonNumber === clickedSeasonNum);
+                            if (targetSeason && targetSeason.watchedEpisodes) {
+                                targetSeason.watchedEpisodes[clickedEpisodeIndex] = !targetSeason.watchedEpisodes[clickedEpisodeIndex];
+                            }
+                            
+                            this.classList.toggle('bg-green-500', targetSeason.watchedEpisodes[clickedEpisodeIndex]);
+                            this.classList.toggle('text-cineDark', targetSeason.watchedEpisodes[clickedEpisodeIndex]);
+                            this.classList.toggle('bg-cineDark', !targetSeason.watchedEpisodes[clickedEpisodeIndex]);
+                            this.classList.toggle('hover:bg-green-600', targetSeason.watchedEpisodes[clickedEpisodeIndex]);
+                            this.classList.toggle('hover:bg-cineLight', !targetSeason.watchedEpisodes[clickedEpisodeIndex]);
+                            this.classList.toggle('text-cineWhite', !targetSeason.watchedEpisodes[clickedEpisodeIndex]);
+
+                            const updatedWatchedCount = targetSeason.watchedEpisodes.filter(e => e).length;
+                            const updatedSeasonProgress = targetSeason.episodesCount > 0 ? (updatedWatchedCount / targetSeason.episodesCount) * 100 : 0;
+                            headerDiv.querySelector('span:first-of-type').textContent = `${updatedWatchedCount}/${targetSeason.episodesCount} assistidos`;
+                            headerDiv.querySelector('.bg-cineGold').style.width = `${updatedSeasonProgress}%`;
+                        });
+                        
+                        episodesGrid.appendChild(epBtn);
+                    }
+
+                    seasonDiv.appendChild(headerDiv);
+                    seasonDiv.appendChild(episodesGrid);
+                    seasonsContainer.appendChild(seasonDiv);
+                });
+            }
+
+            episodesModal.classList.remove('hidden');
+        }
+
+        function toggleCompleted(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item || !currentUser) return;
+
+            let newStatus = item.status;
+            let newProgress = item.progress;
+            let newSeasons = item.seasons;
+            let newCurrentPage = item.currentPage;
+
+            if (item.status === 'completed') {
+                if (item.type === 'series') {
+                    newStatus = 'watching';
+                } else if (item.type === 'games') {
+                    newStatus = 'playing';
+                    newProgress = 0;
+                } else if (item.type === 'books') {
+                    newStatus = 'reading';
+                    newCurrentPage = 0;
+                    newProgress = 0;
+                } else {
+                    newStatus = 'watching';
+                    newProgress = 0;
+                }
+            } else {
+                newStatus = 'completed';
+                newProgress = 100;
+                if (item.type === 'series') {
+                    newSeasons = item.seasons.map(season => ({
+                        ...season,
+                        watchedEpisodes: Array(season.episodesCount).fill(true)
+                    }));
+                } else if (item.type === 'books') {
+                    newCurrentPage = item.totalPages;
+                }
+            }
+
+            db.collection('users').doc(currentUser.uid).collection('mediaItems').doc(itemId).update({
+                status: newStatus,
+                progress: newProgress,
+                seasons: newSeasons,
+                currentPage: newCurrentPage,
+                lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                loadUserItems(currentUser.uid);
+            }).catch(error => {
+                console.error("Error toggling completed status:", error);
+                alert("Erro ao atualizar status.");
+            });
+        }
+
+        function editItem(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            editingItemId = itemId;
+            resetModal();
+            modalTitle.innerHTML = `<i class="fas fa-edit mr-2 text-cineGold"></i> Editar ${item.name}`;
+            modalOverlay.classList.remove('hidden');
+
+            itemName.value = item.name;
+            notes.value = item.notes || '';
+            rating.value = item.rating || 0;
+            ratingValue.textContent = item.rating || '0';
+            
+            imageUrl.value = item.imageUrl || '';
+            updateImagePreview();
+
+            mediaTypeInput.value = item.type;
+            mediaTypeButtons.forEach(btn => {
+                btn.classList.remove('active', 'border-cineGold', 'bg-cineGold', 'bg-opacity-10');
+                if (btn.dataset.type === item.type) {
+                    btn.classList.add('active', 'border-cineGold', 'bg-cineGold', 'bg-opacity-10');
+                }
+            });
+            updateFormFields();
+
+            statusSelect.value = item.status;
+
+            platformSelectBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.platform === item.platform) {
+                    btn.classList.add('active');
+                    customPlatformInput.value = '';
+                }
+            });
+
+            if (!document.querySelector('.platform-select-btn.active') && item.platform) {
+                customPlatformInput.value = item.platform;
+            }
+
+            seasonsList.innerHTML = '';
+            if (item.type === 'series' && item.seasons && item.seasons.length > 0) {
+                item.seasons.forEach(season => {
+                    addSeasonInput(season.seasonNumber, season.episodesCount);
+                });
+            } else {
+                addSeasonInput(1, 10);
+            }
+            updateRemoveButtonsVisibility();
+
+            if (item.type === 'books') {
+                totalPagesInput.value = item.totalPages || '';
+                currentPageInput.value = item.currentPage || '';
+                updateBookProgress();
+            } else {
+                progressRange.value = item.progress || 0;
+                progressValue.textContent = item.progress || '0';
+                progressBar.style.width = `${item.progress || 0}%`;
+            }
+        }
+
+        async function showDetailModal(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            detailModalTitle.textContent = item.name;
+            detailModalImage.src = item.imageUrl;
+            detailModalImage.onerror = () => { detailModalImage.src = getDefaultPlaceholderImage(item.type); };
+            detailModalName.textContent = item.name;
+            detailModalType.textContent = getTypeText(item.type);
+            detailModalPlatform.textContent = item.platform ? `(${item.platform})` : '';
+
+            let statusBadgeClass = '';
+            switch (item.status) {
+                case 'watching': 
+                case 'playing': 
+                case 'reading': statusBadgeClass = 'bg-blue-500'; break;
+                case 'completed': statusBadgeClass = 'bg-green-500'; break;
+                case 'plan_to_watch': 
+                case 'wishlist': 
+                case 'plan_to_read': statusBadgeClass = 'bg-blue-500'; break;
+                case 'on_hold': statusBadgeClass = 'bg-yellow-500'; break;
+                case 'dropped': statusBadgeClass = 'bg-red-500'; break;
+                default: statusBadgeClass = 'bg-gray-500';
+            }
+            detailModalStatusBadge.className = `status-badge ${statusBadgeClass}`;
+            detailModalStatusBadge.textContent = getStatusText(item.status);
+
+            detailModalRating.textContent = item.rating.toFixed(1);
+
+            detailModalProgressBar.style.width = `${item.progress}%`;
+            detailModalProgressValue.textContent = `${item.progress}%`;
+
+            if (item.type === 'series') {
+                detailModalProgressSection.classList.remove('hidden');
+                detailModalSeasonsInfo.classList.remove('hidden');
+                detailModalBookInfo.classList.add('hidden');
+                detailModalProviders.classList.add('hidden');
+                detailModalAddToListBtn.classList.add('hidden');
+                detailModalEditBtn.classList.remove('hidden');
+                
+                detailModalSeasonsList.innerHTML = '';
+                if (item.seasons && item.seasons.length > 0) {
+                    item.seasons.sort((a, b) => a.seasonNumber - b.seasonNumber).forEach(season => {
+                        const watchedCount = season.watchedEpisodes ? season.watchedEpisodes.filter(e => e).length : 0;
+                        const seasonItem = document.createElement('p');
+                        seasonItem.textContent = `Temporada ${season.seasonNumber}: ${watchedCount}/${season.episodesCount} episódios assistidos`;
+                        detailModalSeasonsList.appendChild(seasonItem);
+                    });
+                } else {
+                    detailModalSeasonsList.innerHTML = '<p>Nenhuma informação de temporada disponível.</p>';
+                }
+            } else if (item.type === 'books') {
+                detailModalProgressSection.classList.remove('hidden');
+                detailModalSeasonsInfo.classList.add('hidden');
+                detailModalBookInfo.classList.remove('hidden');
+                detailModalProviders.classList.add('hidden');
+                detailModalAddToListBtn.classList.add('hidden');
+                detailModalEditBtn.classList.remove('hidden');
+                detailModalTotalPages.textContent = item.totalPages || 'N/A';
+                detailModalCurrentPage.textContent = item.currentPage || 'N/A';
+            } else {
+                detailModalProgressSection.classList.remove('hidden');
+                detailModalSeasonsInfo.classList.add('hidden');
+                detailModalBookInfo.classList.add('hidden');
+                detailModalProviders.classList.add('hidden');
+                detailModalAddToListBtn.classList.add('hidden');
+                detailModalEditBtn.classList.remove('hidden');
+            }
+
+            detailModalNotes.textContent = item.notes || 'Nenhuma anotação.';
+
+            detailModalEditBtn.onclick = () => {
+                closeDetailModal();
+                editItem(item.id);
+            };
+
+            detailModal.classList.remove('hidden');
+        }
+
+        function getTypeText(type) {
+            switch (type) {
+                case 'series': return 'Série';
+                case 'movies': return 'Filme';
+                case 'games': return 'Jogo';
+                case 'books': return 'Livro';
+                case 'movie': return 'Filme';
+                case 'tv': return 'Série';
+                default: return type;
+            }
+        }
+
+        function updateCounters() {
+            const counters = {
+                watching: 0,
+                playing: 0,
+                reading: 0,
+                completed: 0,
+                plan_to_watch: 0,
+                wishlist: 0,
+                plan_to_read: 0,
+                on_hold: 0,
+                dropped: 0,
+                total: items.length
+            };
+
+            items.forEach(item => {
+                if (item.type === 'series' || item.type === 'movies') {
+                    if (item.status === 'watching') counters.watching++;
+                    else if (item.status === 'plan_to_watch') counters.plan_to_watch++;
+                } else if (item.type === 'games') {
+                    if (item.status === 'playing') counters.playing++;
+                    else if (item.status === 'wishlist') counters.wishlist++;
+                } else if (item.type === 'books') {
+                    if (item.status === 'reading') counters.reading++;
+                    else if (item.status === 'plan_to_read') counters.plan_to_read++;
+                }
+                
+                if (item.status === 'completed') counters.completed++;
+                else if (item.status === 'on_hold') counters.on_hold++;
+                else if (item.status === 'dropped') counters.dropped++;
+            });
+
+            if (totalItemsCountMobile) totalItemsCountMobile.textContent = counters.total;
+            if (totalItemsCountDesktop) totalItemsCountDesktop.textContent = counters.total;
+            
+            watchingCount.textContent = counters.watching + counters.playing + counters.reading;
+            completedCount.textContent = counters.completed;
+            plannedCount.textContent = counters.plan_to_watch + counters.wishlist + counters.plan_to_read;
+            onHoldCount.textContent = counters.on_hold;
+            droppedCount.textContent = counters.dropped;
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case 'watching': return 'Assistindo';
+                case 'playing': return 'Jogando';
+                case 'reading': return 'Lendo';
+                case 'completed': return 'Completo';
+                case 'plan_to_watch': return 'Planejado';
+                case 'wishlist': return 'Desejos';
+                case 'plan_to_read': return 'Planejado';
+                case 'on_hold': return 'Em Pausa';
+                case 'dropped': return 'Abandonado';
+                default: return status;
+            }
+        }
+
+        function getDefaultPlaceholderImage(type) {
+            const placeholders = {
+                'series': 'https://placehold.co/400x600/232231/E4B363?text=S%C3%A9rie&font=montserrat',
+                'movies': 'https://placehold.co/400x600/232231/E4B363?text=Filme&font=montserrat',
+                'games': 'https://placehold.co/400x600/232231/E4B363?text=Jogo&font=montserrat',
+                'books': 'https://placehold.co/400x600/232231/E4B363?text=Livro&font=montserrat',
+                'movie': 'https://placehold.co/400x600/232231/E4B363?text=Filme&font=montserrat',
+                'tv': 'https://placehold.co/400x600/232231/E4B363?text=S%C3%A9rie&font=montserrat'
+            };
+            return placeholders[type] || placeholders['movies'];
+        }
+
+        async function fetchRecentMedia(type) {
+            const endpoint = type === 'movie' ? 'now_playing' : 'on_the_air';
+            const url = `${tmdbBaseUrl}/${type}/${endpoint}?api_key=${tmdbApiKey}&language=pt-BR&page=1`;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.results && data.results.length > 0) {
+                    renderCarousel(type, data.results.slice(0, 10));
+                }
+            } catch (error) {
+                console.error(`Error fetching recent ${type}:`, error);
+            }
+        }
+
+        function renderCarousel(mediaType, items) {
+            const carouselContainer = mediaType === 'movie' ? recentMoviesCarousel : recentSeriesCarousel;
+            carouselContainer.innerHTML = '';
+
+            items.forEach(item => {
+                const title = mediaType === 'movie' ? item.title : item.name;
+                const posterPath = item.poster_path ? `${tmdbImageUrl}${item.poster_path}` : getDefaultPlaceholderImage(mediaType === 'movie' ? 'movies' : 'series');
+                const voteAverage = item.vote_average ? item.vote_average.toFixed(1) : 'N/A';
+                const tmdbId = item.id;
+                const originalType = mediaType;
+
+                const carouselItem = document.createElement('div');
+                carouselItem.className = 'carousel-item bg-cineLight rounded-lg overflow-hidden shadow-md flex-shrink-0';
+                carouselItem.innerHTML = `
+                    <img src="${posterPath}" alt="${title}" class="w-full rounded-t-lg">
+                    <div class="p-2">
+                        <h4 class="text-sm font-semibold text-cineWhite truncate">${title}</h4>
+                        <div class="flex items-center text-xs text-cineGold mt-1">
+                            <i class="fas fa-star mr-1"></i>
+                            <span>${voteAverage}</span>
+                        </div>
+                    </div>
+                `;
+                carouselItem.addEventListener('click', () => showTmdbDetailModal(tmdbId, originalType));
+                carouselContainer.appendChild(carouselItem);
+            });
+        }
+
+        async function showTmdbDetailModal(tmdbId, type) {
+            const url = `${tmdbBaseUrl}/${type}/${tmdbId}?api_key=${tmdbApiKey}&language=pt-BR`;
+            const providersUrl = `${tmdbBaseUrl}/${type}/${tmdbId}/watch/providers?api_key=${tmdbApiKey}`;
+
+            try {
+                const [detailsResponse, providersResponse] = await Promise.all([
+                    fetch(url),
+                    fetch(providersUrl)
+                ]);
+
+                const data = await detailsResponse.json();
+                const providersData = await providersResponse.json();
+
+                if (!data) {
+                    alert('Detalhes não encontrados para este item.');
+                    return;
+                }
+
+                detailModalTitle.textContent = data.title || data.name;
+                detailModalImage.src = data.poster_path ? `${tmdbLargeImageUrl}${data.poster_path}` : getDefaultPlaceholderImage(type === 'movie' ? 'movies' : 'series');
+                detailModalImage.onerror = () => { detailModalImage.src = getDefaultPlaceholderImage(type === 'movie' ? 'movies' : 'series'); };
+                detailModalName.textContent = data.title || data.name;
+                detailModalType.textContent = getTypeText(type);
+                detailModalPlatform.textContent = '';
+
+                detailModalStatusBadge.className = `status-badge bg-blue-500`;
+                detailModalStatusBadge.textContent = 'Informações TMDB';
+
+                detailModalRating.textContent = data.vote_average ? data.vote_average.toFixed(1) : 'N/A';
+
+                detailModalProgressSection.classList.add('hidden');
+                detailModalSeasonsInfo.classList.add('hidden');
+                detailModalBookInfo.classList.add('hidden');
+
+                detailModalNotes.textContent = data.overview || 'Nenhuma descrição disponível.';
+
+                detailModalProviderList.innerHTML = '';
+                detailModalProviders.classList.add('hidden');
+
+                if (providersData.results && providersData.results.BR) {
+                    const brProviders = providersData.results.BR;
+                    let hasProviders = false;
+
+                    if (brProviders.flatrate && brProviders.flatrate.length > 0) {
+                        hasProviders = true;
+                        brProviders.flatrate.forEach(provider => {
+                            const providerDiv = document.createElement('div');
+                            providerDiv.className = 'flex items-center bg-cineLight rounded-full px-3 py-1 text-xs text-cineWhite';
+                            providerDiv.innerHTML = `<img src="${tmdbLogoUrl}${provider.logo_path}" alt="${provider.provider_name}" class="w-6 h-6 rounded-full mr-2"> ${provider.provider_name}`;
+                            detailModalProviderList.appendChild(providerDiv);
+                        });
+                    }
+                    if (brProviders.rent && brProviders.rent.length > 0) {
+                        hasProviders = true;
+                        brProviders.rent.forEach(provider => {
+                            const providerDiv = document.createElement('div');
+                            providerDiv.className = 'flex items-center bg-cineLight rounded-full px-3 py-1 text-xs text-cineWhite';
+                            providerDiv.innerHTML = `<img src="${tmdbLogoUrl}${provider.logo_path}" alt="${provider.provider_name}" class="w-6 h-6 rounded-full mr-2"> ${provider.provider_name} (Alugar)`;
+                            detailModalProviderList.appendChild(providerDiv);
+                        });
+                    }
+                    if (brProviders.buy && brProviders.buy.length > 0) {
+                        hasProviders = true;
+                        brProviders.buy.forEach(provider => {
+                            const providerDiv = document.createElement('div');
+                            providerDiv.className = 'flex items-center bg-cineLight rounded-full px-3 py-1 text-xs text-cineWhite';
+                            providerDiv.innerHTML = `<img src="${tmdbLogoUrl}${provider.logo_path}" alt="${provider.provider_name}" class="w-6 h-6 rounded-full mr-2"> ${provider.provider_name} (Comprar)`;
+                            detailModalProviderList.appendChild(providerDiv);
+                        });
+                    }
+
+                    if (hasProviders) {
+                        detailModalProviders.classList.remove('hidden');
+                    }
+                }
+
+                detailModalAddToListBtn.classList.remove('hidden');
+                detailModalEditBtn.classList.add('hidden');
+
+                detailModalAddToListBtn.onclick = () => {
+                    closeDetailModal();
+                    openNewItemModal();
+                    
+                    itemName.value = data.title || data.name;
+                    imageUrl.value = data.poster_path ? `${tmdbLargeImageUrl}${data.poster_path}` : '';
+                    updateImagePreview();
+                    notes.value = data.overview || '';
+                    rating.value = data.vote_average ? (data.vote_average / 10 * 10).toFixed(1) : 0;
+                    ratingValue.textContent = rating.value;
+
+                    const mediaTypeToSelect = type === 'movie' ? 'movies' : 'series';
+                    mediaTypeButtons.forEach(btn => {
+                        btn.classList.remove('active', 'border-cineGold', 'bg-cineGold', 'bg-opacity-10');
+                        if (btn.dataset.type === mediaTypeToSelect) {
+                            btn.classList.add('active', 'border-cineGold', 'bg-cineGold', 'bg-opacity-10');
+                        }
+                    });
+                    mediaTypeInput.value = mediaTypeToSelect;
+                    updateFormFields();
+
+                    if (type === 'tv' && data.seasons && data.seasons.length > 0) {
+                        seasonsList.innerHTML = '';
+                        data.seasons.filter(s => s.season_number > 0).forEach(season => {
+                            addSeasonInput(season.season_number, season.episode_count);
+                        });
+                        updateRemoveButtonsVisibility();
+                    }
+                };
+
+                detailModal.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error fetching TMDB details or providers:', error);
+                alert('Erro ao carregar detalhes do item ou provedores. Tente novamente mais tarde.');
+            }
+        }
+    </script>
+</body>
+</html>
